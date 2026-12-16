@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Google_Sans } from "next/font/google";
+import { Toaster } from "sonner";
 import { SiteNavbar } from "@/components/navbar";
 import "./globals.css";
 
@@ -25,6 +26,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <a className="skip-link" href="#home">Skip to content</a>
         <SiteNavbar />
         {children}
+        <Toaster position="top-right" richColors closeButton />
       </body>
     </html>
   );
