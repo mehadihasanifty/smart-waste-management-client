@@ -1,6 +1,6 @@
-import Image from "next/image";
 import Link from "next/link";
-import { ArrowDown, ArrowRight, ArrowUpRight, Check, Facebook, Instagram, Leaf, Linkedin, Mail, Phone, Recycle, Sparkles } from "lucide-react";
+import Footer from "@/components/footer";
+import { ArrowDown, ArrowRight, ArrowUpRight, Check, Leaf, Recycle, Sparkles } from "lucide-react";
 
 const categories = [
   { name: "Paper & cardboard", detail: "Keep it clean and dry", mark: "01", tone: "paper", slug: "paper-cardboard" },
@@ -8,22 +8,9 @@ const categories = [
   { name: "Glass & metal", detail: "Ready for a new round", mark: "03", tone: "glass", slug: "glass-metal" },
 ];
 
-const footerLinks = {
-  quick: [
-    { label: "Home", href: "/#home" },
-    { label: "About us", href: "/#about" },
-    { label: "Services", href: "/#services" },
-    { label: "Categories", href: "/#categories" },
-  ],
-  social: [
-    { label: "Instagram", href: "https://www.instagram.com/", icon: Instagram },
-    { label: "Facebook", href: "https://www.facebook.com/", icon: Facebook },
-    { label: "LinkedIn", href: "https://www.linkedin.com/", icon: Linkedin },
-  ],
-};
-
 export default function Home() {
   return (
+    <>
     <main id="home">
       <section className="hero-section">
         <div className="hero-grid">
@@ -87,63 +74,7 @@ export default function Home() {
       </section>
     </main>
 
-    <footer className="site-footer">
-      <div className="footer-shell">
-        <section className="footer-invitation" aria-labelledby="footer-invitation-title">
-          <div className="footer-invitation-copy">
-            <span className="footer-kicker"><span /> ONE GOOD PICKUP AT A TIME</span>
-            <h2 id="footer-invitation-title">Ready to close<br />the loop?</h2>
-            <p>Book a collection and give useful materials another chance.</p>
-          </div>
-          <Link className="footer-cta" href="/register">Schedule a pickup <ArrowUpRight size={17} aria-hidden="true" /></Link>
-          <div className="footer-orbit" aria-hidden="true"><Recycle size={112} strokeWidth={0.8} /></div>
-        </section>
-
-        <div className="footer-columns">
-          <div className="footer-brand-column">
-            <Link href="/#home" className="footer-brand-lockup" aria-label="Greenloop home">
-              <Image src="/greenloop-mark.svg" alt="" width={43} height={43} />
-              <span>Greenloop<span>.</span></span>
-            </Link>
-            <p className="footer-description">Smart local pickups and careful sorting keep useful materials in circulation and neighborhoods a little cleaner.</p>
-            <p className="footer-social-label">Find us around the loop</p>
-            <div className="footer-socials">
-              {footerLinks.social.map(({ label, href, icon: Icon }) => (
-                <a key={label} href={href} target="_blank" rel="noreferrer" aria-label={label} title={label}>
-                  <Icon size={17} strokeWidth={1.8} aria-hidden="true" />
-                </a>
-              ))}
-            </div>
-          </div>
-
-          <div className="footer-column">
-            <h3>Explore</h3>
-            {footerLinks.quick.map((link) => <Link href={link.href} key={link.label}>{link.label}</Link>)}
-          </div>
-
-          <div className="footer-column">
-            <h3>Accepted materials</h3>
-            {categories.map((category) => <Link href={`/#category-${category.slug}`} key={category.slug}>{category.name}</Link>)}
-          </div>
-
-          <div className="footer-column footer-contact">
-            <h3>Get in touch</h3>
-            <a href="mailto:hello@greenloop.example" className="footer-contact-link"><Mail size={16} aria-hidden="true" /><span>hello@greenloop.example</span></a>
-            <span className="footer-contact-link"><Phone size={16} aria-hidden="true" /><span>+880 1XXX-XXXXXX <small>Demo number</small></span></span>
-            <Link className="footer-contact-more" href="/#services">How collection works <ArrowRight size={14} aria-hidden="true" /></Link>
-          </div>
-        </div>
-
-        <div className="footer-bottom">
-          <p>© {new Date().getFullYear()} Greenloop. All rights reserved.</p>
-          <div className="footer-legal-links">
-            <Link href="/privacy-policy">Privacy Policy</Link>
-            <span aria-hidden="true" />
-            <Link href="/terms-and-conditions">Terms &amp; Conditions</Link>
-          </div>
-          <span className="footer-signoff">A lighter footprint, together <Leaf size={14} aria-hidden="true" /></span>
-        </div>
-      </div>
-    </footer>
+    <Footer />
+    </>
   );
 }

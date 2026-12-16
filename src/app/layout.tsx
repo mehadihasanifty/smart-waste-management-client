@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Google_Sans } from "next/font/google";
-import { SiteNavbar } from "@/components/site-navbar";
+import { SiteNavbar } from "@/components/navbar";
 import "./globals.css";
 
 const googleSans = Google_Sans({
