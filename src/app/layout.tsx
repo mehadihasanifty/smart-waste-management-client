@@ -11,9 +11,9 @@ const googleSans = Google_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Greenloop — Thoughtful collection, better cycles",
+  title: "Wastoria — Join Us in Creating a Cleaner, Greener Future.",
   description:
-    "Book reliable local waste collection and help useful materials find a second life with Greenloop.",
+    "Book reliable waste collection, promote responsible recycling, and turn everyday waste into a cleaner, greener future with Wastoria.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

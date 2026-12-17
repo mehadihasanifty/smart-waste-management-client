@@ -8,6 +8,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { ArrowDown, ArrowUpRight, Menu, Recycle, UserRound, X } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 import { dashboardPathForRole } from "@/lib/roles";
+import { NotificationCenter } from "@/components/notification-center";
 
 const publicLinks = [
   { label: "Home", href: "/" },
@@ -121,6 +122,7 @@ export function SiteNavbar() {
               <span className="auth-loading" aria-label="Checking sign-in status" />
             ) : user ? (
               <>
+                {role !== "ADMIN" && <NotificationCenter />}
                 <Link className="dashboard-link" href={dashboardHref}>
                   Dashboard <ArrowUpRight size={15} aria-hidden="true" />
                 </Link>
