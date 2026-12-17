@@ -27,6 +27,8 @@ type RequestDetails = {
   estimatedTotalFee: number | null;
   estimatedFeeByCurrency: Record<string, number> | null;
   finalCollectionFee: number | null;
+  finalCollectionFeeByCurrency: Record<string, number> | null;
+  finalCollectionFeeCurrency: string | null;
   currency: string | null;
   collectionNotes: string;
   recyclingSummary: string;
@@ -44,6 +46,7 @@ function normalizedStatus(status: string) { return status.toLowerCase().replace(
 function statusTone(status: string) {
   const value = normalizedStatus(status);
   if (["completed", "collected", "done"].includes(value)) return "completed";
+  if (value === "awaiting payment") return "pending";
   if (["cancelled", "canceled", "rejected"].includes(value)) return "cancelled";
   if (["approved", "scheduled", "pickup scheduled", "confirmed", "assigned", "in progress", "collection started"].includes(value)) return "scheduled";
   if (["requested", "pending", "awaiting approval", "pending approval"].includes(value)) return "pending";
@@ -64,6 +67,11 @@ function formatMoney(value: number | null, currency: string | null) {
 function formatEstimate(details: RequestDetails) {
   if (details.estimatedTotalFee !== null) return formatMoney(details.estimatedTotalFee, details.currency);
   const parts = Object.entries(details.estimatedFeeByCurrency ?? {}).map(([currency, amount]) => formatMoney(amount, currency === "UNSPECIFIED" ? null : currency));
+  return parts.length ? parts.join(" + ") : "Not available yet";
+}
+function formatFinalFee(details: RequestDetails) {
+  if (details.finalCollectionFee !== null) return formatMoney(details.finalCollectionFee, details.finalCollectionFeeCurrency || details.currency);
+  const parts = Object.entries(details.finalCollectionFeeByCurrency ?? {}).map(([currency, amount]) => formatMoney(amount, currency === "UNSPECIFIED" ? null : currency));
   return parts.length ? parts.join(" + ") : "Not available yet";
 }
 function canCancel(status: string) { return ["requested", "approved", "scheduled"].includes(normalizedStatus(status)); }
@@ -123,7 +131,7 @@ export function CustomerRequestDetail({ requestId }: { requestId: string }) {
   if (!details) return null;
 
   const status = normalizedStatus(details.status);
-  const currentStage = status === "completed" || status === "collected" || status === "done" ? 4
+  const currentStage = status === "completed" || status === "collected" || status === "awaiting payment" || status === "done" ? 4
     : ["collection started", "collection in progress", "in progress", "picked up"].includes(status) ? 3
       : status === "scheduled" || status === "pickup scheduled" ? 2
         : status === "approved" || status === "assigned" || status === "confirmed" ? 1 : 0;
@@ -163,7 +171,7 @@ export function CustomerRequestDetail({ requestId }: { requestId: string }) {
 
           <section className="request-detail-card"><div className="request-section-title"><div><span>COLLECTION TEAM</span><h2>Assigned Operator</h2></div><UserRound size={19} aria-hidden="true" /></div>{details.operator ? <div className="request-operator"><strong>{details.operator.name}</strong>{details.operator.email && <a href={`mailto:${details.operator.email}`}>{details.operator.email}</a>}{details.operator.phoneNumber && <a href={`tel:${details.operator.phoneNumber}`}><Phone size={14} aria-hidden="true" />{details.operator.phoneNumber}</a>}</div> : <p className="request-detail-muted">An Operator has not been assigned yet.</p>}</section>
 
-          <section className="request-detail-card"><div className="request-section-title"><div><span>FEES & PAYMENT</span><h2>Collection charges</h2></div><span className={`request-status-badge ${statusTone(details.paymentStatus)}`}>{details.paymentStatus}</span></div><dl className="request-detail-facts"><div><dt>Estimated collection fee</dt><dd>{formatEstimate(details)}</dd></div><div><dt>Final collection fee</dt><dd>{formatMoney(details.finalCollectionFee, details.currency)}</dd></div><div><dt>Payment status</dt><dd>{details.paymentStatus}</dd></div></dl></section>
+          <section className="request-detail-card"><div className="request-section-title"><div><span>FEES & PAYMENT</span><h2>Collection charges</h2></div><span className={`request-status-badge ${statusTone(details.paymentStatus)}`}>{details.paymentStatus}</span></div><dl className="request-detail-facts"><div><dt>Estimated collection fee</dt><dd>{formatEstimate(details)}</dd></div><div><dt>Final collection fee</dt><dd>{formatFinalFee(details)}</dd></div><div><dt>Payment status</dt><dd>{details.paymentStatus}</dd></div></dl>{status === "awaiting payment" && <p className="request-detail-muted">The final fee has been confirmed from the actual collected weights and saved category prices. Payment is now due.</p>}</section>
 
           <section className="request-detail-card"><div className="request-section-title"><div><span>OPERATOR UPDATE</span><h2>Collection notes</h2></div><Truck size={19} aria-hidden="true" /></div><p className="request-detail-prose">{details.collectionNotes || "No collection notes have been added yet."}</p></section>
           <section className="request-detail-card"><div className="request-section-title"><div><span>RECOVERY & REUSE</span><h2>Recycling summary</h2></div><Leaf size={19} aria-hidden="true" /></div><p className="request-detail-prose">{details.recyclingSummary || "Recycling details will appear here after the waste has been sorted and processed."}</p></section>

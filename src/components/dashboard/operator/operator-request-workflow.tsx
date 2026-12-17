@@ -6,7 +6,7 @@ import { ArrowLeft, CalendarDays, CheckCircle2, ClipboardCheck, Clock3, ImagePlu
 import { toast } from "sonner";
 import { apiFetch } from "@/lib/api-client";
 
-type RequestCategory = { itemIndex: number; categoryId: string; categoryName: string; estimatedWeightKg: number | null; actualWeightKg: number | null; description: string };
+type RequestCategory = { itemIndex: number; categoryId: string; categoryName: string; estimatedWeightKg: number | null; actualWeightKg: number | null; description: string; unitPricePerKg: number | null; priceCurrency: string | null; calculatedFinalFee: number | null; finalFee: number | null };
 type OperatorRequestDetails = {
   id: string;
   requestNumber: string;
@@ -19,6 +19,14 @@ type OperatorRequestDetails = {
   collectionProofFileId: string | null;
   actualTotalWeightKg: number | null;
   collectionStartedAt: string | null;
+  calculatedFinalFee: number | null;
+  calculatedFinalFeeByCurrency: Record<string, number> | null;
+  calculatedFinalFeeCurrency: string | null;
+  finalCollectionFee: number | null;
+  finalCollectionFeeByCurrency: Record<string, number> | null;
+  finalCollectionFeeCurrency: string | null;
+  finalFeeConfirmedAt: string | null;
+  paymentStatus: string;
 };
 
 const pickupSlots = [
@@ -38,11 +46,21 @@ function displayDate(value: string | null) {
 function displayWeight(value: number | null) {
   return value === null ? "Not recorded yet" : `${new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 }).format(value)} kg`;
 }
+function displayFee(value: number | null, currency: string | null) {
+  if (value === null) return "Not available";
+  return `${currency ? `${currency} ` : ""}${new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 }).format(value)}`;
+}
+function displayFeeBreakdown(total: number | null, currency: string | null, breakdown: Record<string, number> | null) {
+  if (total !== null) return displayFee(total, currency);
+  const parts = Object.entries(breakdown ?? {}).map(([code, amount]) => displayFee(amount, code === "UNSPECIFIED" ? null : code));
+  return parts.length ? parts.join(" + ") : "Not available";
+}
 function statusTone(status: string) {
   const value = normalizedStatus(status);
   if (["completed", "collected", "done"].includes(value)) return "completed";
   if (["cancelled", "canceled", "rejected"].includes(value)) return "cancelled";
   if (["approved", "scheduled", "pickup scheduled", "confirmed", "assigned", "in progress", "collection started"].includes(value)) return "scheduled";
+  if (value === "awaiting payment") return "pending";
   if (["requested", "pending", "awaiting approval", "pending approval"].includes(value)) return "pending";
   return "other";
 }
@@ -53,6 +71,7 @@ export function OperatorRequestWorkflow({ requestId }: { requestId: string }) {
   const [isSavingSchedule, setIsSavingSchedule] = useState(false);
   const [isStarting, setIsStarting] = useState(false);
   const [isSubmittingCollection, setIsSubmittingCollection] = useState(false);
+  const [isConfirmingFee, setIsConfirmingFee] = useState(false);
   const [confirmedDate, setConfirmedDate] = useState("");
   const [confirmedTimeSlot, setConfirmedTimeSlot] = useState("");
   const [collectionDate, setCollectionDate] = useState("");
@@ -179,6 +198,22 @@ export function OperatorRequestWorkflow({ requestId }: { requestId: string }) {
     }
   }
 
+  async function confirmFinalFee() {
+    setIsConfirmingFee(true);
+    setError("");
+    try {
+      const response = await apiFetch(`/api/operator/requests/${encodeURIComponent(requestId)}/confirm-final-fee`, { method: "POST" });
+      const payload = await response.json() as { message?: string };
+      if (!response.ok) throw new Error(payload.message || "Final fee could not be confirmed.");
+      toast.success(payload.message || "Final fee confirmed for the Customer.");
+      setReloadKey((value) => value + 1);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Final fee could not be confirmed.");
+    } finally {
+      setIsConfirmingFee(false);
+    }
+  }
+
   if (isLoading) return <main className="dashboard-page operator-workflow-page"><div className="dashboard-shell"><div className="requests-empty" role="status"><span className="request-spinner" />Loading assigned request…</div></div></main>;
   if (error && !details) return <main className="dashboard-page operator-workflow-page"><div className="dashboard-shell"><Link className="request-back-link" href="/operator/requests"><ArrowLeft size={15} aria-hidden="true" /> My assigned requests</Link><div className="customer-dashboard-error" role="alert"><p>{error}</p><button type="button" onClick={() => setReloadKey((value) => value + 1)}><RefreshCw size={15} aria-hidden="true" /> Try again</button></div></div></main>;
   if (!details) return null;
@@ -187,7 +222,9 @@ export function OperatorRequestWorkflow({ requestId }: { requestId: string }) {
   const canSchedule = ["approved", "assigned", "scheduled", "pickup scheduled", "confirmed"].includes(status);
   const isScheduled = ["scheduled", "pickup scheduled"].includes(status);
   const isInProgress = ["in progress", "collection started"].includes(status);
-  const isCollected = ["collected", "completed", "done"].includes(status);
+  const isAwaitingPayment = status === "awaiting payment";
+  const isFinalFeeConfirmed = isAwaitingPayment || Boolean(details.finalFeeConfirmedAt || details.finalCollectionFee !== null);
+  const isCollected = ["collected", "awaiting payment", "completed", "done"].includes(status);
 
   return (
     <main className="dashboard-page operator-workflow-page">
@@ -200,7 +237,7 @@ export function OperatorRequestWorkflow({ requestId }: { requestId: string }) {
           <div className="operator-customer-contact"><div><small>CUSTOMER</small><strong>{details.customer.name}</strong></div>{details.customer.phoneNumber && <a href={`tel:${details.customer.phoneNumber}`}><Phone size={14} aria-hidden="true" />{details.customer.phoneNumber}</a>}{details.customer.email && <a href={`mailto:${details.customer.email}`}>{details.customer.email}</a>}</div>
           <div className="operator-pickup-summary"><div><MapPin size={17} aria-hidden="true" /><div><small>PICKUP ADDRESS{details.pickup.serviceArea ? ` · ${details.pickup.serviceArea}` : ""}</small><strong>{details.pickup.address}</strong></div></div><div><CalendarDays size={17} aria-hidden="true" /><div><small>CUSTOMER'S PREFERRED PICKUP</small><strong>{displayDate(details.pickup.preferredDate)}{details.pickup.preferredTimeSlot ? ` · ${details.pickup.preferredTimeSlot}` : ""}</strong></div></div></div>
           {details.pickup.instructions && <div className="operator-customer-instructions"><strong>Customer instructions</strong><p>{details.pickup.instructions}</p></div>}
-          <div className="operator-workflow-categories">{details.categories.map((item) => <article key={item.itemIndex}><div><strong>{item.categoryName}</strong>{item.description && <p>{item.description}</p>}</div><span>Estimated weight<strong>{displayWeight(item.estimatedWeightKg)}</strong></span>{isCollected && <span>Actual weight<strong>{displayWeight(item.actualWeightKg)}</strong></span>}</article>)}</div>
+          <div className="operator-workflow-categories">{details.categories.map((item) => <article key={item.itemIndex}><div><strong>{item.categoryName}</strong>{item.description && <p>{item.description}</p>}</div><span>Estimated weight<strong>{displayWeight(item.estimatedWeightKg)}</strong></span>{isCollected && <><span>Actual weight<strong>{displayWeight(item.actualWeightKg)}</strong></span><span>Saved price / kg<strong>{displayFee(item.unitPricePerKg, item.priceCurrency)}</strong></span></>}</article>)}</div>
         </section>
 
         {canSchedule && <section className="operator-workflow-card" aria-labelledby="operator-schedule-title"><header className="operator-workflow-card-heading"><div><span>STEP 02 · CONFIRM PICKUP</span><h2 id="operator-schedule-title">Pickup schedule</h2></div><CalendarDays size={19} aria-hidden="true" /></header>
@@ -218,7 +255,12 @@ export function OperatorRequestWorkflow({ requestId }: { requestId: string }) {
           </form>
         </section>}
 
-        {isCollected && <section className="operator-workflow-card operator-collection-saved"><header className="operator-workflow-card-heading"><div><span>COLLECTION RECORDED</span><h2>Collection complete</h2></div><CheckCircle2 size={20} aria-hidden="true" /></header><div className="operator-collected-summary"><span>Collection date<strong>{displayDate(details.collectionDate)}</strong></span><span>Total actual weight<strong>{displayWeight(details.actualTotalWeightKg)}</strong></span>{details.collectionProofFileId && <span>Proof image<strong>Uploaded</strong></span>}</div>{details.collectionNotes && <p className="operator-saved-notes">{details.collectionNotes}</p>}</section>}
+        {isCollected && <section className="operator-workflow-card operator-collection-saved"><header className="operator-workflow-card-heading"><div><span>{isAwaitingPayment ? "FINAL FEE CONFIRMED" : "COLLECTION RECORDED"}</span><h2>{isAwaitingPayment ? "Final collection fee" : "Collection complete"}</h2></div><CheckCircle2 size={20} aria-hidden="true" /></header><div className="operator-collected-summary"><span>Collection date<strong>{displayDate(details.collectionDate)}</strong></span><span>Total actual weight<strong>{displayWeight(details.actualTotalWeightKg)}</strong></span>{details.collectionProofFileId && <span>Proof image<strong>Uploaded</strong></span>}</div>
+          <div className="operator-final-fee"><div><span>{isAwaitingPayment ? "Customer payment due" : isFinalFeeConfirmed ? "Confirmed final fee" : "Backend-calculated final fee"}</span><strong>{displayFeeBreakdown(isFinalFeeConfirmed ? details.finalCollectionFee : details.calculatedFinalFee, isFinalFeeConfirmed ? details.finalCollectionFeeCurrency : details.calculatedFinalFeeCurrency, isFinalFeeConfirmed ? details.finalCollectionFeeByCurrency : details.calculatedFinalFeeByCurrency)}</strong></div><p>Calculated as the sum of each actual collected weight × its saved price per kg. Prices and final amounts are set by the system.</p></div>
+          <div className="operator-final-fee-items">{details.categories.map((item) => <span key={item.itemIndex}>{item.categoryName}<strong>{displayWeight(item.actualWeightKg)} × {displayFee(item.unitPricePerKg, item.priceCurrency)} / kg = {displayFee(isFinalFeeConfirmed ? item.finalFee : item.calculatedFinalFee, item.priceCurrency)}</strong></span>)}</div>
+          {isFinalFeeConfirmed && <p className="operator-saved-notes">Confirmed {displayDate(details.finalFeeConfirmedAt)} · Payment status: {details.paymentStatus}</p>}
+          {status === "collected" && <div className="operator-workflow-form-footer operator-final-fee-footer"><p>Confirming sends this server-calculated amount to the Customer and changes the status to AWAITING_PAYMENT.</p><button type="button" disabled={isConfirmingFee || (details.calculatedFinalFee === null && !details.calculatedFinalFeeByCurrency)} onClick={confirmFinalFee}><CheckCircle2 size={15} aria-hidden="true" />{isConfirmingFee ? "Confirming…" : "Confirm final amount"}</button></div>}
+          {details.collectionNotes && <p className="operator-saved-notes">{details.collectionNotes}</p>}</section>}
 
         {!canSchedule && !isScheduled && !isInProgress && !isCollected && <div className="request-form-notice operator-status-notice"><Clock3 size={17} aria-hidden="true" /><p>{status === "requested" ? "This request is waiting for Admin approval before it can be scheduled." : `No operator action is available while this request is ${details.status}.`}</p></div>}
       </div>
