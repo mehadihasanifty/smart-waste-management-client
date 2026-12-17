@@ -9,6 +9,7 @@ const authBaseUrl = (
 function requiredRoleForPath(pathname: string) {
   if (pathname === "/admin/dashboard" || pathname.startsWith("/admin/dashboard/")) return "admin";
   if (pathname === "/operator/dashboard" || pathname.startsWith("/operator/dashboard/")) return "operator";
+  if (pathname === "/operator/requests" || pathname.startsWith("/operator/requests/")) return "operator";
   if (pathname === "/dashboard" || pathname.startsWith("/dashboard/")) return "customer";
   return null;
 }
@@ -76,6 +77,8 @@ export const config = {
     "/auth/redirect",
     "/dashboard/:path*",
     "/operator/dashboard/:path*",
+    "/operator/requests/:path*",
+    "/operator/requests",
     "/admin/dashboard/:path*",
   ],
 };

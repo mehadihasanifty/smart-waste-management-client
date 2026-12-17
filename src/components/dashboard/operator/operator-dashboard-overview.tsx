@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState, type ElementType, type ReactNode } from "react";
-import { Activity, CalendarDays, CheckCircle2, ClipboardList, Leaf, RefreshCw, Scale, Truck } from "lucide-react";
+import Link from "next/link";
+import { Activity, ArrowRight, CalendarDays, CheckCircle2, ClipboardList, Leaf, RefreshCw, Scale, Truck } from "lucide-react";
 import { Bar, BarChart, CartesianGrid, Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { apiFetch } from "@/lib/api-client";
 
@@ -68,6 +69,7 @@ export function OperatorDashboardOverview() {
       <div className="dashboard-shell operator-dashboard-shell">
         <header className="operator-dashboard-heading">
           <div><span className="dashboard-eyebrow"><Leaf size={15} aria-hidden="true" /> OPERATOR WORKSPACE</span><h1>Your collection overview.</h1><p className="dashboard-description">A live view of requests assigned to your operator account and the waste collected by your team.</p></div>
+          <Link className="operator-requests-link" href="/operator/requests">My assigned requests <ArrowRight size={16} aria-hidden="true" /></Link>
         </header>
 
         {error ? <div className="customer-dashboard-error" role="alert"><p>{error}</p><button type="button" onClick={() => setReloadKey((value) => value + 1)}><RefreshCw size={15} aria-hidden="true" /> Try again</button></div> : <>
