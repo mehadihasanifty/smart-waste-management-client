@@ -13,7 +13,7 @@ const publicLinks = [
   { label: "Home", href: "/" },
   { label: "About us", href: "/#about" },
   { label: "Services", href: "/services" },
-  { label: "Categories", href: "/#categories" },
+  { label: "Categories", href: "/waste-categories" },
 ];
 
 export function SiteNavbar() {

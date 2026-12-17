@@ -7,13 +7,7 @@ const quickLinks = [
   { label: "Home", href: "/#home" },
   { label: "About us", href: "/#about" },
   { label: "Services", href: "/services" },
-  { label: "Categories", href: "/#categories" },
-];
-
-const wasteCategories = [
-  { name: "Paper & cardboard", slug: "paper-cardboard" },
-  { name: "Plastic packaging", slug: "plastic-packaging" },
-  { name: "Glass & metal", slug: "glass-metal" },
+  { label: "Categories", href: "/waste-categories" },
 ];
 
 const socialLinks = [
@@ -64,9 +58,7 @@ export default function Footer() {
 
           <div className="footer-column">
             <h3>Accepted materials</h3>
-            {wasteCategories.map((category) => (
-              <Link href={`/#category-${category.slug}`} key={category.slug}>{category.name}</Link>
-            ))}
+            <Link href="/waste-categories">Browse all active categories</Link>
           </div>
 
           <div className="footer-column footer-contact">
