@@ -6,7 +6,7 @@ import { FaFacebookF, FaInstagram, FaLinkedinIn } from "react-icons/fa";
 const quickLinks = [
   { label: "Home", href: "/#home" },
   { label: "About us", href: "/#about" },
-  { label: "Services", href: "/#services" },
+  { label: "Services", href: "/services" },
   { label: "Categories", href: "/#categories" },
 ];
 
@@ -78,7 +78,7 @@ export default function Footer() {
               <Phone size={20} aria-hidden="true" />
               <span>+880 1812-684611 <small>Demo number</small></span>
             </span>
-            <Link className="footer-contact-more" href="/#services">
+            <Link className="footer-contact-more" href="/services">
               How collection works <ArrowRight size={20} aria-hidden="true" />
             </Link>
           </div>

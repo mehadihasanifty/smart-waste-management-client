@@ -49,7 +49,8 @@ function CategoryImage({ category }: { category: WasteCategory }) {
   );
 }
 
-export function WasteCategorySection() {
+export function WasteCategorySection({ variant = "home" }: { variant?: "home" | "services" } = {}) {
+  const isServicesPage = variant === "services";
   const [categories, setCategories] = useState<WasteCategory[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
@@ -85,16 +86,28 @@ export function WasteCategorySection() {
   }, [retryNumber]);
 
   return (
-    <section className="category-section dynamic-category-section" id="categories" aria-labelledby="category-section-title">
+    <section
+      className={`category-section dynamic-category-section${isServicesPage ? " services-category-section" : ""}`}
+      id={isServicesPage ? "services-categories" : "categories"}
+      aria-labelledby="category-section-title"
+    >
       <div className="category-heading">
         <div>
-          <span className="section-kicker">Know before it goes</span>
-          <h2 id="category-section-title">Give good materials<br />another round.</h2>
-          <p className="category-intro">Browse the materials our team can collect and recycle.</p>
+          <span className="section-kicker">{isServicesPage ? "Available collection services" : "Know before it goes"}</span>
+          <h2 id="category-section-title">
+            {isServicesPage ? <>Choose what needs<br />a better next step.</> : <>Give good materials<br />another round.</>}
+          </h2>
+          <p className="category-intro">
+            {isServicesPage
+              ? "These options come directly from active waste categories managed on the platform."
+              : "Browse the materials our team can collect and recycle."}
+          </p>
         </div>
-        <Link className="category-all-link" href="/register">
-          Request a pickup <ArrowUpRight size={16} aria-hidden="true" />
-        </Link>
+        {!isServicesPage && (
+          <Link className="category-all-link" href="/login">
+            Request Pickup <ArrowUpRight size={16} aria-hidden="true" />
+          </Link>
+        )}
       </div>
 
       {isLoading ? (

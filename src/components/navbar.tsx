@@ -12,7 +12,7 @@ import { dashboardPathForRole } from "@/lib/roles";
 const publicLinks = [
   { label: "Home", href: "/" },
   { label: "About us", href: "/#about" },
-  { label: "Services", href: "/#services" },
+  { label: "Services", href: "/services" },
   { label: "Categories", href: "/#categories" },
 ];
 
@@ -76,7 +76,7 @@ export function SiteNavbar() {
         <div className="announcement-inner">
           <span className="announcement-dot" aria-hidden="true" />
           <p>Good habits make a greener city.</p>
-          <Link href="/#services" className="announcement-link">
+          <Link href="/services" className="announcement-link">
             Discover our collection service <ArrowUpRight size={13} aria-hidden="true" />
           </Link>
         </div>
@@ -101,7 +101,11 @@ export function SiteNavbar() {
 
           <div className="desktop-nav-links">
             {publicLinks.map((link) => {
-              const active = link.href === "/" ? pathname === "/" && !activeHash : link.href === `/${activeHash}`;
+              const active = link.href === "/"
+                ? pathname === "/" && !activeHash
+                : link.href.startsWith("/#")
+                  ? pathname === "/" && link.href === `/${activeHash}`
+                  : pathname === link.href;
               return (
                 <motion.div key={link.label} whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }}>
                   <Link href={link.href} className={`nav-link${active ? " nav-link-active" : ""}`}>

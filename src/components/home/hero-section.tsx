@@ -21,7 +21,7 @@ export function HeroSection() {
             <Link className="button-primary hero-primary-action" href="/register">
               Request Waste Pickup <ArrowUpRight size={18} aria-hidden="true" />
             </Link>
-            <Link className="button-quiet" href="/#services">
+            <Link className="button-quiet" href="/services">
               Explore Services <ArrowRight size={17} aria-hidden="true" />
             </Link>
           </div>
