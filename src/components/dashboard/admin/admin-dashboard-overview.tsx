@@ -98,7 +98,10 @@ export function AdminDashboardOverview() {
             <h1>Platform overview.</h1>
             <p className="dashboard-description">A live snapshot of the people, collections, recycling and revenue moving your platform forward.</p>
           </div>
-          <Link className="operator-requests-link" href="/admin/requests">Review collection requests <ArrowRight size={16} aria-hidden="true" /></Link>
+          <div className="operator-dashboard-actions">
+            <Link className="operator-requests-link" href="/admin/requests">Review collection requests <ArrowRight size={16} aria-hidden="true" /></Link>
+            <Link className="operator-requests-link admin-category-shortcut" href="/admin/categories"><Leaf size={15} aria-hidden="true" /> Manage waste categories</Link>
+          </div>
         </header>
 
         {error ? <div className="customer-dashboard-error" role="alert"><p>{error}</p><button type="button" onClick={() => setReloadKey((value) => value + 1)}><RefreshCw size={15} aria-hidden="true" /> Try again</button></div> : <>
