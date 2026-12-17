@@ -159,7 +159,7 @@ export function CustomerDashboard() {
               <section className="customer-panel customer-recent-panel" aria-labelledby="recent-requests-title">
                 <div className="customer-panel-heading">
                   <div><span>YOUR ACTIVITY</span><h2 id="recent-requests-title">Recent requests</h2></div>
-                  <span className="customer-panel-heading-icon"><Truck size={19} aria-hidden="true" /></span>
+                  <Link className="customer-view-all-link" href="/dashboard/requests">View all <ArrowRight size={14} aria-hidden="true" /></Link>
                 </div>
                 {isLoading ? (
                   <div className="customer-requests-loading" role="status">Loading your requests…</div>
