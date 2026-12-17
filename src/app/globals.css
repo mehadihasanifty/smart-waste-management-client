@@ -251,16 +251,31 @@ button { font: inherit; }
 .category-section { padding-top: 62px; border-top: 1px solid var(--line); }
 .category-heading h2 { font-size: clamp(31px, 3.5vw, 41px); }
 .category-all-link { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 3px; color: #57775f; font-size: 10px; font-weight: 650; }
-.category-list { margin-top: 29px; border-top: 1px solid var(--line); }
-.category-row { min-height: 68px; display: grid; grid-template-columns: 47px 36px 1fr 1fr 20px; align-items: center; gap: 12px; border-bottom: 1px solid var(--line); transition: padding .2s, background .2s; }
-.category-row:hover { padding-right: 8px; padding-left: 8px; background: #f5f7f1; }
-.category-mark { color: #a5afa5; font-size: 8px; letter-spacing: .06em; }
-.category-symbol { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 9px; background: #e8f0e2; color: #598263; }
-.plastic .category-symbol { background: #e9f0e8; color: #6e8d68; }
-.glass .category-symbol { background: #f2eee1; color: #a18b5d; }
-.category-name { color: #344a3b; font-size: 11px; font-weight: 650; }
-.category-detail { color: #8b958d; font-size: 10px; }
-.category-arrow { justify-self: end; color: #829486; }
+.category-intro { margin: 12px 0 0; color: #758279; font-size: 14px; line-height: 1.7; }
+.waste-category-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 31px; }
+.waste-category-card { min-width: 0; overflow: hidden; border: 1px solid #e4eae1; border-radius: 17px; background: #fff; box-shadow: 0 9px 28px rgb(31 65 41 / 5%); transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease; }
+.waste-category-card:hover { transform: translateY(-4px); border-color: #ceddcb; box-shadow: 0 18px 38px rgb(31 65 41 / 10%); }
+.waste-category-media { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: linear-gradient(145deg, #e9f1e3, #d8e8d5 58%, #c9ddc4); }
+.waste-category-image { object-fit: cover; transition: transform .45s cubic-bezier(.2,.7,.2,1); }
+.waste-category-card:hover .waste-category-image { transform: scale(1.045); }
+.waste-category-image-placeholder { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; color: #4c7a55; background: radial-gradient(circle at 30% 20%, #f8fbf3, transparent 33%), linear-gradient(145deg, #e9f1e3, #cbdcc8); }
+.waste-category-image-placeholder > span { width: 78px; height: 78px; display: grid; place-items: center; border: 1px solid rgb(77 123 83 / 18%); border-radius: 25px; background: rgb(255 255 255 / 58%); box-shadow: 0 12px 28px rgb(51 92 57 / 10%); }
+.category-placeholder-leaf { position: absolute; right: 25%; bottom: 23%; color: #7ea477; transform: rotate(-21deg); }
+.waste-category-count { position: absolute; top: 14px; left: 14px; display: grid; width: 34px; height: 34px; place-items: center; border: 1px solid rgb(255 255 255 / 54%); border-radius: 50%; color: #fff; background: rgb(25 67 44 / 63%); font-size: 11px; font-weight: 700; backdrop-filter: blur(8px); }
+.waste-category-content { padding: 20px 21px 19px; }
+.waste-category-eyebrow { color: #78927b; font-size: 9px; font-weight: 750; letter-spacing: .13em; }
+.waste-category-content h3 { margin: 9px 0 8px; color: #2e4a37; font-size: 21px; font-weight: 620; letter-spacing: -.045em; }
+.waste-category-content > p { min-height: 48px; margin: 0; color: #758179; font-size: 13px; line-height: 1.7; }
+.waste-category-more { display: inline-flex; align-items: center; gap: 7px; margin-top: 17px; color: #39724b; font-size: 13px; font-weight: 700; text-decoration: none; transition: gap .18s, color .18s; }
+.waste-category-more:hover { gap: 11px; color: #204f33; }
+.waste-category-skeleton { min-height: 360px; overflow: hidden; border: 1px solid #e7ece5; border-radius: 17px; background: linear-gradient(110deg, #eef2eb 8%, #f9faf7 18%, #eef2eb 33%); background-size: 200% 100%; animation: category-shimmer 1.3s linear infinite; }
+@keyframes category-shimmer { to { background-position-x: -200%; } }
+.category-state { min-height: 130px; display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 31px; padding: 24px; border: 1px dashed #d9e4d6; border-radius: 15px; color: #718078; background: #f9fbf7; text-align: center; }
+.category-state p { margin: 0; font-size: 14px; line-height: 1.6; }
+.category-state-icon { width: 39px; height: 39px; display: grid; flex: 0 0 auto; place-items: center; border-radius: 50%; color: #5d875f; background: #e9f1e4; }
+.category-error { flex-direction: column; }
+.category-error button { display: inline-flex; align-items: center; gap: 8px; padding: 9px 13px; border: 1px solid #d4e2d1; border-radius: 999px; color: #356746; background: #fff; font: inherit; font-size: 12px; font-weight: 650; cursor: pointer; }
+.category-error button:hover { background: #edf4ea; }
 .site-footer { margin-top: 46px; padding: 56px 24px 22px; overflow: hidden; background: radial-gradient(ellipse at 85% 10%, rgb(66 122 78 / 18%), transparent 37%), linear-gradient(145deg, #153c2e, #102f26 72%); color: #eef4e9; }
 .footer-shell { max-width: 1124px; margin: 0 auto; }
 .footer-invitation { position: relative; min-height: 204px; display: flex; align-items: center; justify-content: space-between; gap: 24px; overflow: hidden; padding: 30px 38px; border: 1px solid rgb(255 255 255 / 46%); border-radius: 20px; background: linear-gradient(110deg, #eaf1de 0%, #dcebd1 54%, #cee4c3 100%); color: #1c4731; box-shadow: 0 16px 35px rgb(0 0 0 / 10%); }
@@ -366,8 +381,11 @@ button { font: inherit; }
   .category-heading { flex-direction: row; align-items: end; }
   .category-heading h2 { font-size: 31px; }
   .category-all-link { flex-shrink: 0; margin-bottom: 3px; font-size: 9px; }
-  .category-row { grid-template-columns: 25px 32px 1fr 18px; gap: 8px; min-height: 64px; }
-  .category-detail { display: none; }
+  .waste-category-grid { grid-template-columns: 1fr; gap: 13px; }
+  .waste-category-media { aspect-ratio: 16 / 10; }
+  .waste-category-content h3 { font-size: 20px; }
+  .waste-category-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
+  .waste-category-content { padding: 17px; }
   .site-footer { margin-top: 36px; padding: 33px 19px 18px; }
   .footer-invitation { min-height: 0; align-items: flex-start; flex-direction: column; gap: 18px; padding: 25px 20px; border-radius: 17px; }
   .footer-invitation h2 { font-size: 35px; }

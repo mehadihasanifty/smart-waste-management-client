@@ -1,12 +1,9 @@
 import { createAuthClient } from "better-auth/react";
 import { inferAdditionalFields } from "better-auth/client/plugins";
-
-const apiOrigin = process.env.NEXT_PUBLIC_API_URL
-  ?.replace(/\/api\/?$/, "")
-  .replace(/\/+$/, "");
+import { apiOrigin } from "@/lib/api-url";
 
 const authBaseUrl =
-  process.env.NEXT_PUBLIC_AUTH_URL ?? `${apiOrigin || "http://localhost:5000"}/api/auth`;
+  process.env.NEXT_PUBLIC_AUTH_URL ?? `${apiOrigin}/api/auth`;
 
 export const authClient = createAuthClient({
   baseURL: authBaseUrl,
