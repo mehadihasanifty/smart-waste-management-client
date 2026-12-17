@@ -5,7 +5,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Eye, EyeOff, ImagePlus, LockKeyhole, Mail, Phone, Truck, UserRound, Users } from "lucide-react";
+import { Eye, EyeOff, ImagePlus, LockKeyhole, Mail, Phone, UserRound, Users } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { AuthFrame } from "@/components/auth/auth-frame";
@@ -13,8 +13,6 @@ import { GoogleSignInButton } from "@/components/auth/google-sign-in-button";
 import { authClient } from "@/lib/auth-client";
 import { toast } from "sonner";
 import { prepareProfileImage } from "@/lib/profile-image";
-
-type RegistrationRole = "customer" | "operator";
 
 const registrationSchema = z.object({
   fullName: z.string().trim().min(2, "Enter your full name.").max(80, "Name must be 80 characters or less."),
@@ -28,7 +26,6 @@ type RegistrationValues = z.infer<typeof registrationSchema>;
 export default function RegisterPage() {
   const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
-  const [role, setRole] = useState<RegistrationRole>("customer");
   const [profileImage, setProfileImage] = useState("");
   const [isPreparingImage, setIsPreparingImage] = useState(false);
   const imageInputRef = useRef<HTMLInputElement>(null);
@@ -48,7 +45,7 @@ export default function RegisterPage() {
         email: values.email.trim().toLowerCase(),
         phoneNumber: values.phoneNumber.trim(),
         password: values.password,
-        role,
+        role: "customer",
         image: profileImage || undefined,
         callbackURL: "/auth/redirect",
       });
@@ -79,11 +76,11 @@ export default function RegisterPage() {
     >
       <form className="auth-form" onSubmit={handleSubmit(onSubmit)} noValidate>
         <fieldset className="registration-role-picker">
-          <legend>Choose your account type</legend>
+          <legend>Account type</legend>
           <div className="registration-role-options">
-            <button type="button" className={`registration-role-card${role === "customer" ? " selected" : ""}`} aria-pressed={role === "customer"} onClick={() => setRole("customer")}><span><Users size={19} aria-hidden="true" /></span><strong>Customer</strong><small>Request and track waste pickups</small></button>
-            <button type="button" className={`registration-role-card${role === "operator" ? " selected" : ""}`} aria-pressed={role === "operator"} onClick={() => setRole("operator")}><span><Truck size={19} aria-hidden="true" /></span><strong>Operator</strong><small>Manage assigned collections</small></button>
+            <div className="registration-role-card selected"><span><Users size={19} aria-hidden="true" /></span><strong>Customer</strong><small>Request and track waste pickups</small></div>
           </div>
+          <p className="registration-admin-note">Operator accounts are created by an Admin.</p>
         </fieldset>
 
         <div className="auth-field-grid">

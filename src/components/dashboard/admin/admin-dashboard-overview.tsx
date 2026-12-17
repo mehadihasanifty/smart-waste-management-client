@@ -101,6 +101,7 @@ export function AdminDashboardOverview() {
           <div className="operator-dashboard-actions">
             <Link className="operator-requests-link" href="/admin/requests">Review collection requests <ArrowRight size={16} aria-hidden="true" /></Link>
             <Link className="operator-requests-link admin-category-shortcut" href="/admin/categories"><Leaf size={15} aria-hidden="true" /> Manage waste categories</Link>
+            <Link className="operator-requests-link admin-operator-shortcut" href="/admin/operators"><UserRoundCog size={15} aria-hidden="true" /> Manage Operators</Link>
           </div>
         </header>
 
