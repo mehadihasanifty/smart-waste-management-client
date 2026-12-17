@@ -134,6 +134,9 @@ export function CustomerDashboard() {
           <div className="customer-dashboard-actions">
             <Link className="customer-browse-link" href="/waste-categories">Browse categories <ArrowRight size={16} aria-hidden="true" /></Link>
             <Link className="customer-new-request-link" href="/dashboard/request-pickup">Request a pickup <ArrowRight size={16} aria-hidden="true" /></Link>
+            <Link className="customer-shortcut-link" href="/dashboard/requests">My requests</Link>
+            <Link className="customer-shortcut-link" href="/dashboard/payments">Payment history</Link>
+            <Link className="customer-shortcut-link" href="/dashboard/profile">Profile</Link>
           </div>
         </div>
 
