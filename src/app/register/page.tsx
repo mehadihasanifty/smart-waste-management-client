@@ -53,7 +53,7 @@ export default function RegisterPage() {
         return;
       }
 
-      toast.success("Your Greenloop account is ready.");
+      toast.success("Your Wastoria account is ready.");
       router.replace("/auth/redirect");
       router.refresh();
     } catch {
@@ -63,7 +63,7 @@ export default function RegisterPage() {
 
   return (
     <AuthFrame
-      kicker="START YOUR GREENLOOP"
+      kicker="START YOUR WASTORIA"
       heading="Create your account"
       description="A few details, then you're ready to book your first collection."
     >
@@ -119,7 +119,7 @@ export default function RegisterPage() {
       <div className="auth-divider"><span /> <span>or continue with</span> <span /></div>
       <GoogleSignInButton />
 
-      <p className="auth-switch-copy">Already part of Greenloop? <Link href="/login">Sign in</Link></p>
+      <p className="auth-switch-copy">Already part of Wastoria? <Link href="/login">Sign in</Link></p>
     </AuthFrame>
   );
 }

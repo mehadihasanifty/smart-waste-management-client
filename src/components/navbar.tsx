@@ -91,11 +91,11 @@ export function SiteNavbar() {
               whileTap={{ scale: 0.96 }}
               transition={{ type: "spring", stiffness: 330, damping: 17 }}
             >
-              <Image src="/greenloop-mark.svg" alt="" width={42} height={42} priority />
+              <Image src="/image/brand_logo.jpeg" alt="" width={42} height={42} priority />
             </motion.span>
             <span className="brand-copy">
-              <span className="brand-name">Greenloop<span>.</span></span>
-              <span className="brand-tagline">A little less waste</span>
+              <span className="brand-name">Wastoria<span>.</span></span>
+              <span className="brand-tagline">Building a Cleaner Future Through Smarter Waste Management.</span>
             </span>
           </Link>
 

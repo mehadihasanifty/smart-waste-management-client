@@ -55,7 +55,7 @@ export default function LoginPage() {
   return (
     <AuthFrame
       kicker="WELCOME BACK"
-      heading="Sign in to Greenloop"
+      heading="Sign in to Wastoria"
       description="Pick up where you left off and keep your collection moving."
     >
       <form className="auth-form auth-login-form" onSubmit={handleSubmit(onSubmit)} noValidate>
@@ -90,7 +90,7 @@ export default function LoginPage() {
       <div className="auth-divider"><span /> <span>or continue with</span> <span /></div>
       <GoogleSignInButton />
 
-      <p className="auth-switch-copy">New to the loop? <Link href="/register">Create an account</Link></p>
+      <p className="auth-switch-copy">New to Wastoria? <Link href="/register">Create an account</Link></p>
     </AuthFrame>
   );
 }
