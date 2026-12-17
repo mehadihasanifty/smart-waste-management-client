@@ -131,9 +131,10 @@ export function CustomerDashboard() {
             <h1>Your collection hub</h1>
             <p className="dashboard-description">Track your pickups, collection progress, and payment totals from one place.</p>
           </div>
-          <Link className="customer-browse-link" href="/waste-categories">
-            Browse waste categories <ArrowRight size={16} aria-hidden="true" />
-          </Link>
+          <div className="customer-dashboard-actions">
+            <Link className="customer-browse-link" href="/waste-categories">Browse categories <ArrowRight size={16} aria-hidden="true" /></Link>
+            <Link className="customer-new-request-link" href="/dashboard/request-pickup">Request a pickup <ArrowRight size={16} aria-hidden="true" /></Link>
+          </div>
         </div>
 
         {error ? (
