@@ -4,7 +4,7 @@ import { useEffect, useState, type ElementType, type ReactNode } from "react";
 import Link from "next/link";
 import {
   Activity, ArrowRight, CheckCircle2, ClipboardList, Clock3, DollarSign,
-  Leaf, RefreshCw, Scale, Users, UserRoundCog, CalendarDays,
+  Leaf, RefreshCw, Scale, Users, UserRoundCog, CalendarDays, MapPinned,
 } from "lucide-react";
 import {
   Bar, BarChart, CartesianGrid, Cell, Legend, Pie, PieChart,
@@ -102,6 +102,7 @@ export function AdminDashboardOverview() {
             <Link className="operator-requests-link" href="/admin/requests">Review collection requests <ArrowRight size={16} aria-hidden="true" /></Link>
             <Link className="operator-requests-link admin-category-shortcut" href="/admin/categories"><Leaf size={15} aria-hidden="true" /> Manage waste categories</Link>
             <Link className="operator-requests-link admin-operator-shortcut" href="/admin/operators"><UserRoundCog size={15} aria-hidden="true" /> Manage Operators</Link>
+            <Link className="operator-requests-link admin-area-shortcut" href="/admin/areas"><MapPinned size={15} aria-hidden="true" /> Manage collection areas</Link>
           </div>
         </header>
 
