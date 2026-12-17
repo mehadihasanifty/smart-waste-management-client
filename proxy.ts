@@ -7,9 +7,10 @@ const authBaseUrl = (
 ).replace(/\/+$/, "");
 
 function requiredRoleForPath(pathname: string) {
-  if (pathname === "/admin/dashboard" || pathname.startsWith("/admin/dashboard/")) return "admin";
+  if (pathname === "/admin/dashboard" || pathname.startsWith("/admin/dashboard/") || pathname === "/admin/requests" || pathname.startsWith("/admin/requests/")) return "admin";
   if (pathname === "/operator/dashboard" || pathname.startsWith("/operator/dashboard/")) return "operator";
   if (pathname === "/operator/requests" || pathname.startsWith("/operator/requests/")) return "operator";
+  if (pathname === "/operator/recycling" || pathname.startsWith("/operator/recycling/")) return "operator";
   if (pathname === "/dashboard" || pathname.startsWith("/dashboard/")) return "customer";
   return null;
 }
@@ -79,6 +80,8 @@ export const config = {
     "/operator/dashboard/:path*",
     "/operator/requests/:path*",
     "/operator/requests",
+    "/operator/recycling/:path*",
     "/admin/dashboard/:path*",
+    "/admin/requests/:path*",
   ],
 };

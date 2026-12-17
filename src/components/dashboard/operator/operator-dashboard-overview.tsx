@@ -69,7 +69,7 @@ export function OperatorDashboardOverview() {
       <div className="dashboard-shell operator-dashboard-shell">
         <header className="operator-dashboard-heading">
           <div><span className="dashboard-eyebrow"><Leaf size={15} aria-hidden="true" /> OPERATOR WORKSPACE</span><h1>Your collection overview.</h1><p className="dashboard-description">A live view of requests assigned to your operator account and the waste collected by your team.</p></div>
-          <Link className="operator-requests-link" href="/operator/requests">My assigned requests <ArrowRight size={16} aria-hidden="true" /></Link>
+          <div className="operator-dashboard-actions"><Link className="operator-requests-link" href="/operator/requests">My assigned requests <ArrowRight size={16} aria-hidden="true" /></Link><Link className="operator-requests-link operator-recycling-link" href="/operator/recycling"><Leaf size={15} aria-hidden="true" /> Waste sorting & recycling</Link></div>
         </header>
 
         {error ? <div className="customer-dashboard-error" role="alert"><p>{error}</p><button type="button" onClick={() => setReloadKey((value) => value + 1)}><RefreshCw size={15} aria-hidden="true" /> Try again</button></div> : <>

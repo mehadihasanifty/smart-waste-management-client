@@ -580,6 +580,71 @@ button { font: inherit; }
 .operator-dashboard-heading .dashboard-description { max-width: 640px; }
 .operator-requests-link { display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex: 0 0 auto; min-height: 43px; padding: 0 15px; border: 1px solid #286347; border-radius: 999px; color: #fff; background: #286347; font-size: 11px; font-weight: 700; text-decoration: none; transition: gap .18s, background .18s; }
 .operator-requests-link:hover { gap: 12px; background: #347650; }
+.operator-dashboard-actions { display: flex; flex: 0 0 auto; flex-wrap: wrap; justify-content: flex-end; gap: 9px; }
+.operator-recycling-link { color: #286347; background: #eef6eb; }
+.operator-recycling-link:hover { color: #fff; background: #347650; }
+.operator-recycling-page { padding-bottom: 66px; }
+.operator-recycling-page .operator-workflow-heading { align-items: center; }
+.recycling-status-legend { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 7px; color: #78877b; font-size: 9px; font-weight: 700; letter-spacing: .04em; }
+.recycling-status-legend > span { width: 8px; height: 8px; margin-left: 5px; border-radius: 50%; background: #d0a550; }
+.recycling-status-legend > .recycling-legend-processed { background: #4d8055; }
+.operator-recycling-list { display: grid; gap: 13px; }
+.operator-recycling-card > .operator-workflow-card-heading h2 { font-size: 20px; }
+.recycling-processing-badge { display: inline-flex; align-items: center; gap: 6px; padding: 6px 9px; border-radius: 999px; font-size: 9px; font-weight: 750; letter-spacing: .06em; }
+.recycling-processing-badge.pending { color: #896920; background: #faf3df; }
+.recycling-processing-badge.processed { color: #3c7047; background: #eaf4e7; }
+.operator-recycling-form { display: grid; gap: 12px; }
+.operator-recycling-form > .operator-workflow-help { margin: 0 0 3px; }
+.operator-recycling-category { padding: 15px; border: 1px solid #e6ece3; border-radius: 13px; background: #fcfdfa; }
+.operator-recycling-category > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 13px; }
+.operator-recycling-category > header > div { display: grid; gap: 5px; }
+.operator-recycling-category > header strong { color: #354f3d; font-size: 13px; }
+.operator-recycling-category > header > div > span { color: #819083; font-size: 10px; }
+.operator-recycling-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.operator-recycling-fields label { min-width: 0; display: grid; align-content: start; gap: 7px; color: #536659; font-size: 11px; font-weight: 650; }
+.operator-recycling-fields label > span { color: #98a39a; font-size: 9px; font-weight: 450; }
+.operator-recycling-fields input,.operator-recycling-fields select,.operator-recycling-fields textarea { width: 100%; min-height: 40px; padding: 9px 11px; border: 1px solid #dfe7dc; border-radius: 9px; outline: none; color: #334a38; background: #fff; font: inherit; font-size: 12px; font-weight: 450; }
+.operator-recycling-fields textarea { resize: vertical; line-height: 1.5; }
+.operator-recycling-fields input:focus,.operator-recycling-fields select:focus,.operator-recycling-fields textarea:focus { border-color: #86a982; box-shadow: 0 0 0 3px rgb(91 139 83 / 11%); }
+.operator-recycling-notes { grid-column: 1 / -1; }
+.operator-recycling-processed-list { display: grid; gap: 10px; }
+.operator-recycling-processed-list > article { display: grid; grid-template-columns: 1fr auto; gap: 9px 16px; padding: 13px 14px; border: 1px solid #e8eee6; border-radius: 11px; background: #fbfdf9; }
+.operator-recycling-processed-list > article > div:first-child,.operator-recycling-processed-list > article > div:nth-child(2) { display: flex; flex-wrap: wrap; align-items: baseline; gap: 9px; }
+.operator-recycling-processed-list > article strong { color: #3c5943; font-size: 11px; }
+.operator-recycling-processed-list > article span,.operator-recycling-processed-list > article small { color: #829084; font-size: 10px; }
+.operator-recycling-processed-list > article > div:nth-child(2) { justify-content: flex-end; }
+.operator-recycling-processed-list > article p { grid-column: 1 / -1; margin: 0; color: #758278; font-size: 10px; line-height: 1.55; }
+.operator-recycling-processed-list > article small { grid-column: 1 / -1; }
+.operator-recycling-empty { display: grid; justify-items: center; gap: 9px; padding: 54px 20px; border: 1px solid #e4ebe1; border-radius: 16px; background: #fff; text-align: center; }
+.operator-recycling-empty > span { width: 46px; height: 46px; display: grid; place-items: center; border-radius: 14px; color: #4d8055; background: #edf5e9; }
+.operator-recycling-empty h2 { margin: 0; color: #34523c; font-size: 19px; }
+.operator-recycling-empty p { margin: 0; color: #7e8b80; font-size: 12px; line-height: 1.6; }
+.admin-requests-link { display: inline-flex; align-items: center; gap: 9px; margin-top: 4px; padding: 12px 15px; border: 1px solid #dbe7d7; border-radius: 11px; color: #326143; background: #f5faf2; font-size: 12px; font-weight: 650; text-decoration: none; }
+.admin-requests-link:hover { border-color: #a9c3a3; background: #edf6e9; }
+.admin-request-list { display: grid; gap: 11px; }
+.admin-request-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.admin-request-row > div > span { color: #88978a; font-size: 9px; font-weight: 700; letter-spacing: .08em; }
+.admin-request-row h2 { margin: 5px 0; color: #2f4c38; font-size: 18px; }
+.admin-request-row p { margin: 0; color: #7a887d; font-size: 10px; }
+.admin-request-row p strong { color: #3c7047; }
+.admin-recycling-details { display: grid; gap: 11px; }
+.admin-recycling-details > article { padding: 14px; border: 1px solid #e7ede4; border-radius: 11px; background: #fbfdf9; }
+.admin-recycling-details > article > header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 11px; color: #385440; font-size: 12px; }
+.admin-recycling-details > article > div { display: flex; flex-wrap: wrap; gap: 10px 23px; }
+.admin-recycling-details > article > div > span { display: grid; gap: 4px; color: #819083; font-size: 9px; }
+.admin-recycling-details > article > div strong { color: #4c654f; font-size: 11px; }
+.admin-recycling-details > article > p { margin: 10px 0 0; color: #768379; font-size: 10px; line-height: 1.55; }
+.admin-recycling-details > article > p strong { color: #4a624f; }
+.request-recycling-detail { grid-column: 1 / -1; }
+.request-recycling-list { display: grid; gap: 11px; }
+.request-recycling-list > article { padding: 13px 14px; border: 1px solid #e7ede4; border-radius: 11px; background: #fbfdf9; }
+.request-recycling-list > article > header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 11px; color: #385440; font-size: 12px; }
+.request-recycling-list > article > div { display: flex; flex-wrap: wrap; gap: 10px 22px; }
+.request-recycling-list > article > div > span { display: grid; gap: 4px; color: #819083; font-size: 9px; }
+.request-recycling-list > article > div strong { color: #4c654f; font-size: 11px; }
+.request-recycling-list > article p { margin: 10px 0 0; color: #768379; font-size: 10px; line-height: 1.55; }
+.request-recycling-list > article p strong { color: #4a624f; }
+.request-recycling-list .request-status-badge { padding: 5px 8px; font-size: 8px; }
 .operator-stat-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
 .operator-stat-card { min-width: 0; min-height: 154px; padding: 17px; border: 1px solid #e3eae0; border-radius: 15px; background: #fff; box-shadow: 0 7px 22px rgb(36 69 43 / 4%); }
 .operator-stat-icon { width: 37px; height: 37px; display: grid; place-items: center; margin-bottom: 13px; border-radius: 12px; color: #4e7854; background: #edf4e9; }
@@ -899,6 +964,7 @@ button { font: inherit; }
   .preparation-shell { grid-template-columns: 1fr; gap: 34px; }
   .customer-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .operator-dashboard-heading { align-items: flex-start; flex-direction: column; gap: 10px; }
+  .operator-dashboard-actions { align-self: flex-start; justify-content: flex-start; }
   .operator-dashboard-heading .operator-requests-link { align-self: flex-start; }
   .operator-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .operator-chart-grid { grid-template-columns: 1fr; }
@@ -948,6 +1014,11 @@ button { font: inherit; }
   .operator-workflow-heading { align-items: flex-start; flex-direction: column; }
   .operator-workflow-heading h1 { font-size: 36px; }
   .operator-workflow-card { padding: 17px 14px; }
+  .operator-recycling-fields { grid-template-columns: 1fr; }
+  .operator-recycling-notes { grid-column: auto; }
+  .operator-recycling-processed-list > article { grid-template-columns: 1fr; }
+  .operator-recycling-processed-list > article > div:nth-child(2) { justify-content: flex-start; }
+  .admin-request-row { align-items: flex-start; flex-direction: column; }
   .operator-pickup-summary { grid-template-columns: 1fr; gap: 8px; }
   .operator-workflow-form,.operator-collection-fields { grid-template-columns: 1fr; }
   .operator-collection-notes { grid-column: auto; }

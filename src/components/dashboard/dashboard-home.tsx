@@ -1,4 +1,5 @@
 import { ClipboardCheck, Leaf, Recycle } from "lucide-react";
+import Link from "next/link";
 import { dashboardPathForRole } from "@/lib/roles";
 import type { PlatformRole } from "@/lib/roles";
 
@@ -39,6 +40,8 @@ export function DashboardHome({ role }: { role: PlatformRole }) {
           </div>
           <ClipboardCheck className="dashboard-card-decoration" size={76} aria-hidden="true" />
         </section>
+
+        {role === "admin" && <Link className="admin-requests-link" href="/admin/requests"><ClipboardCheck size={16} aria-hidden="true" /> Review collection and recycling records</Link>}
 
         <p className="dashboard-role-note">Signed in with {role} access · {dashboardPathForRole(role)}</p>
       </div>
