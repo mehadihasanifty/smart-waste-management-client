@@ -36,7 +36,7 @@ export default function LoginPage() {
       const result = await authClient.signIn.email({
         email: values.email.trim().toLowerCase(),
         password: values.password,
-        callbackURL: "/",
+        callbackURL: "/auth/redirect",
       });
 
       if (result.error) {
@@ -45,7 +45,7 @@ export default function LoginPage() {
       }
 
       toast.success("You're signed in. Welcome back.");
-      router.replace("/");
+      router.replace("/auth/redirect");
       router.refresh();
     } catch {
       toast.error("We couldn't reach the authentication service. Please try again.");

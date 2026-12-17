@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowDown, ArrowUpRight, Menu, Recycle, UserRound, X } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
+import { dashboardPathForRole } from "@/lib/roles";
 
 const publicLinks = [
   { label: "Home", href: "/" },
@@ -14,18 +15,6 @@ const publicLinks = [
   { label: "Services", href: "/#services" },
   { label: "Categories", href: "/#categories" },
 ];
-
-function dashboardForRole(role?: string) {
-  switch (role?.toLowerCase()) {
-    case "admin":
-      return "/admin";
-    case "operator":
-      return "/operator";
-    case "customer":
-    default:
-      return "/dashboard";
-  }
-}
 
 export function SiteNavbar() {
   const router = useRouter();
@@ -37,7 +26,7 @@ export function SiteNavbar() {
   const [signOutError, setSignOutError] = useState("");
   const user = sessionData?.user;
   const role = (user as typeof user & { role?: string } | null)?.role;
-  const dashboardHref = dashboardForRole(role);
+  const dashboardHref = dashboardPathForRole(role);
   const displayName = user?.name?.trim() || user?.email || "Your account";
   const initials = displayName
     .split(/[\s@.]+/)
@@ -147,7 +136,7 @@ export function SiteNavbar() {
                       {user.email && <span className="profile-dropdown-email">{user.email}</span>}
                       {role && <span className="role-chip">{role}</span>}
                     </div>
-                    <Link href="/dashboard/profile" className="dropdown-item">
+                    <Link href={`${dashboardHref}/profile`} className="dropdown-item">
                       <UserRound size={16} aria-hidden="true" /> Profile
                     </Link>
                     <button className="dropdown-item dropdown-logout" onClick={handleSignOut} disabled={signingOut}>
@@ -231,7 +220,7 @@ export function SiteNavbar() {
                   <Link className="register-link mobile-primary" href={dashboardHref} onClick={closeMobileMenu}>
                     Open dashboard <ArrowUpRight size={15} aria-hidden="true" />
                   </Link>
-                  <Link className="mobile-profile-link" href="/dashboard/profile" onClick={closeMobileMenu}>Profile</Link>
+                  <Link className="mobile-profile-link" href={`${dashboardHref}/profile`} onClick={closeMobileMenu}>Profile</Link>
                   <button className="mobile-logout" onClick={handleSignOut} disabled={signingOut}>
                     {signingOut ? "Signing out…" : "Logout"}
                   </button>

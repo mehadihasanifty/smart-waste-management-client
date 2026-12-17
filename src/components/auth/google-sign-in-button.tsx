@@ -10,7 +10,7 @@ export function GoogleSignInButton() {
   async function handleGoogleSignIn() {
     setIsLoading(true);
     try {
-      const result = await authClient.signIn.social({ provider: "google", callbackURL: "/" });
+      const result = await authClient.signIn.social({ provider: "google", callbackURL: "/auth/redirect" });
       if (result.error) {
         toast.error(result.error.message || "Google sign-in could not be started.");
       }

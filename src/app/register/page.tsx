@@ -40,7 +40,7 @@ export default function RegisterPage() {
         email: values.email.trim().toLowerCase(),
         phoneNumber: values.phoneNumber.trim(),
         password: values.password,
-        callbackURL: "/",
+        callbackURL: "/auth/redirect",
       });
 
       if (result.error) {
@@ -54,7 +54,7 @@ export default function RegisterPage() {
       }
 
       toast.success("Your Greenloop account is ready.");
-      router.replace("/");
+      router.replace("/auth/redirect");
       router.refresh();
     } catch {
       toast.error("We couldn't reach the authentication service. Please try again.");

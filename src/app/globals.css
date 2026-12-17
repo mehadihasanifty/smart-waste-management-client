@@ -315,6 +315,21 @@ button { font: inherit; }
 .category-error { flex-direction: column; }
 .category-error button { display: inline-flex; align-items: center; gap: 8px; padding: 9px 13px; border: 1px solid #d4e2d1; border-radius: 999px; color: #356746; background: #fff; font: inherit; font-size: 12px; font-weight: 650; cursor: pointer; }
 .category-error button:hover { background: #edf4ea; }
+.dashboard-page { min-height: 70vh; padding: 76px 24px 96px; background: linear-gradient(180deg, #f7faf4, #fff 74%); }
+.dashboard-shell { max-width: 1000px; margin: 0 auto; }
+.dashboard-eyebrow { display: inline-flex; align-items: center; gap: 8px; color: #638466; font-size: 11px; font-weight: 750; letter-spacing: .12em; }
+.dashboard-shell > h1 { margin: 15px 0 10px; color: #204633; font-size: clamp(38px, 6vw, 58px); font-weight: 560; line-height: 1.04; letter-spacing: -.06em; }
+.dashboard-description { max-width: 580px; margin: 0; color: #6e7d72; font-size: 16px; line-height: 1.75; }
+.dashboard-welcome-card { position: relative; display: flex; align-items: center; gap: 21px; min-height: 200px; margin-top: 42px; padding: 32px; overflow: hidden; border: 1px solid #dfe9da; border-radius: 22px; background: linear-gradient(115deg, #edf4e8, #f8faf5 70%); }
+.dashboard-welcome-icon { width: 52px; height: 52px; display: grid; flex: 0 0 auto; place-items: center; border-radius: 17px; color: #46744f; background: #deebd8; }
+.dashboard-welcome-card > div:nth-child(2) { position: relative; z-index: 1; }
+.dashboard-welcome-card > div > span { color: #7d967d; font-size: 9px; font-weight: 750; letter-spacing: .13em; }
+.dashboard-welcome-card h2 { margin: 9px 0 6px; color: #294937; font-size: 25px; font-weight: 620; letter-spacing: -.04em; }
+.dashboard-welcome-card p { margin: 0; color: #718077; font-size: 13px; line-height: 1.6; }
+.dashboard-card-decoration { position: absolute; right: 28px; color: rgb(76 122 79 / 11%); }
+.dashboard-action { display: inline-flex; align-items: center; gap: 10px; margin-top: 25px; padding: 13px 17px; border-radius: 999px; color: #fff; background: #286342; font-size: 13px; font-weight: 700; text-decoration: none; }
+.dashboard-role-note { margin: 28px 0 0; color: #829086; font-size: 12px; }
+.dashboard-role-note a { color: #41704c; font-weight: 650; text-decoration: underline; text-underline-offset: 3px; }
 .site-footer { margin-top: 46px; padding: 56px 24px 22px; overflow: hidden; background: radial-gradient(ellipse at 85% 10%, rgb(66 122 78 / 18%), transparent 37%), linear-gradient(145deg, #153c2e, #102f26 72%); color: #eef4e9; }
 .footer-shell { max-width: 1124px; margin: 0 auto; }
 .footer-invitation { position: relative; min-height: 204px; display: flex; align-items: center; justify-content: space-between; gap: 24px; overflow: hidden; padding: 30px 38px; border: 1px solid rgb(255 255 255 / 46%); border-radius: 20px; background: linear-gradient(110deg, #eaf1de 0%, #dcebd1 54%, #cee4c3 100%); color: #1c4731; box-shadow: 0 16px 35px rgb(0 0 0 / 10%); }
