@@ -1,5 +1,5 @@
-import { DashboardHome } from "@/components/dashboard/dashboard-home";
+import { CustomerDashboard } from "@/components/dashboard/customer-dashboard";
 
 export default function CustomerDashboardPage() {
-  return <DashboardHome role="customer" />;
+  return <CustomerDashboard />;
 }
