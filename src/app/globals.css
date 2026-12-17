@@ -573,6 +573,37 @@ button { font: inherit; }
 .profile-form-footer p svg { flex: 0 0 auto; color: #55835c; }
 .profile-form-footer button { min-height: 41px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 15px; border: 0; border-radius: 999px; color: #fff; background: #286347; font: inherit; font-size: 11px; font-weight: 700; cursor: pointer; }
 .profile-form-footer button:disabled { opacity: .55; cursor: wait; }
+.operator-dashboard-page { padding-top: 55px; }
+.operator-dashboard-shell { max-width: 1124px; }
+.operator-dashboard-heading { display: flex; align-items: end; justify-content: space-between; gap: 25px; margin-bottom: 24px; }
+.operator-dashboard-heading h1 { margin: 13px 0 8px; color: #204633; font-family: var(--font-heading), sans-serif; font-size: clamp(39px, 5vw, 56px); font-weight: 550; line-height: 1.02; letter-spacing: -.065em; }
+.operator-dashboard-heading .dashboard-description { max-width: 640px; }
+.operator-stat-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+.operator-stat-card { min-width: 0; min-height: 154px; padding: 17px; border: 1px solid #e3eae0; border-radius: 15px; background: #fff; box-shadow: 0 7px 22px rgb(36 69 43 / 4%); }
+.operator-stat-icon { width: 37px; height: 37px; display: grid; place-items: center; margin-bottom: 13px; border-radius: 12px; color: #4e7854; background: #edf4e9; }
+.operator-stat-icon.amber { color: #9a7732; background: #f8f1df; }
+.operator-stat-icon.blue { color: #4e7892; background: #e9f1f5; }
+.operator-stat-icon.violet { color: #74669c; background: #efecf7; }
+.operator-stat-icon.mint { color: #46836a; background: #e7f4ec; }
+.operator-stat-card p { margin: 0; color: #758279; font-size: 10px; font-weight: 620; line-height: 1.4; }
+.operator-stat-card > strong { display: block; margin-top: 5px; color: #2e5039; font-size: clamp(23px, 2.4vw, 29px); font-weight: 650; letter-spacing: -.05em; }
+.operator-stat-card small { display: block; margin-top: 5px; color: #98a39a; font-size: 9px; line-height: 1.45; }
+.operator-weight-highlight { display: flex; align-items: center; gap: 14px; margin-top: 14px; padding: 16px 19px; border: 1px solid #dce8d7; border-radius: 14px; background: linear-gradient(100deg, #f4f8ef, #fbfcf9); }
+.operator-weight-highlight > span { width: 40px; height: 40px; display: grid; flex: 0 0 auto; place-items: center; border-radius: 13px; color: #4d8055; background: #e5f0df; }
+.operator-weight-highlight > div { display: grid; gap: 4px; }
+.operator-weight-highlight small { color: #879687; font-size: 9px; font-weight: 750; letter-spacing: .12em; }
+.operator-weight-highlight strong { color: #31583b; font-size: 20px; font-weight: 700; letter-spacing: -.035em; }
+.operator-weight-highlight p { margin: 0 0 0 auto; color: #88958a; font-size: 10px; }
+.operator-chart-grid { display: grid; grid-template-columns: 1.15fr .85fr; align-items: stretch; gap: 14px; margin-top: 14px; }
+.operator-chart-card { min-width: 0; padding: 19px; border: 1px solid #e3eae0; border-radius: 16px; background: #fff; box-shadow: 0 7px 22px rgb(36 69 43 / 4%); }
+.operator-chart-wide { grid-column: 1 / -1; }
+.operator-chart-card > header { display: flex; align-items: center; justify-content: space-between; gap: 15px; margin-bottom: 13px; color: #618364; }
+.operator-chart-card > header > div > span { color: #8a9a8b; font-size: 9px; font-weight: 750; letter-spacing: .13em; }
+.operator-chart-card h2 { margin: 6px 0 0; color: #2b4937; font-size: 18px; font-weight: 630; letter-spacing: -.035em; }
+.operator-chart-frame { width: 100%; height: 248px; }
+.operator-weight-chart { height: 210px; }
+.operator-pie-frame { width: 100%; height: 220px; }
+.operator-chart-loading,.operator-chart-empty { min-height: 220px; display: grid; place-items: center; color: #879287; font-size: 11px; text-align: center; }
 .request-pickup-page { padding-top: 52px; }
 .request-pickup-shell { max-width: 1040px; margin: 0 auto; }
 .request-pickup-heading { margin-bottom: 26px; }
@@ -721,6 +752,7 @@ button { font: inherit; }
 .footer-signoff svg { color: #a9cc91; }
 
 @media (max-width: 1100px) {
+  .operator-stat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .category-section,.home-info-section,.awareness-section,.audience-section { margin-right: 38px; margin-left: 38px; }
   .waste-categories-hero,.waste-catalog-section { margin-right: 38px; margin-left: 38px; }
   .services-hero { margin-right: 38px; margin-left: 38px; }
@@ -760,6 +792,10 @@ button { font: inherit; }
   .awareness-section { grid-template-columns: 1fr; gap: 34px; }
   .preparation-shell { grid-template-columns: 1fr; gap: 34px; }
   .customer-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .operator-dashboard-heading { align-items: flex-start; flex-direction: column; gap: 10px; }
+  .operator-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .operator-chart-grid { grid-template-columns: 1fr; }
+  .operator-chart-wide { grid-column: auto; }
   .customer-dashboard-columns { grid-template-columns: 1fr; }
   .customer-dashboard-actions { justify-content: flex-start; }
   .customer-shortcut-link { min-height: 38px; }
@@ -794,6 +830,17 @@ button { font: inherit; }
   .hero-actions { gap: 17px; }
   .hero-proof { margin-top: 25px; }
   .customer-dashboard-page { padding: 48px 18px 65px; }
+  .operator-dashboard-page { padding: 42px 14px 60px; }
+  .operator-dashboard-heading h1 { font-size: 41px; }
+  .operator-stat-grid { gap: 9px; }
+  .operator-stat-card { min-height: 143px; padding: 14px 12px; }
+  .operator-stat-card > strong { font-size: 24px; }
+  .operator-weight-highlight { align-items: flex-start; flex-wrap: wrap; gap: 10px; padding: 14px; }
+  .operator-weight-highlight > span { width: 35px; height: 35px; }
+  .operator-weight-highlight p { flex-basis: 100%; margin-left: 45px; }
+  .operator-chart-card { padding: 16px 13px; }
+  .operator-chart-frame { height: 225px; }
+  .operator-pie-frame { height: 230px; }
   .customer-dashboard-heading { align-items: flex-start; flex-direction: column; gap: 19px; }
   .customer-dashboard-actions { width: 100%; }
   .customer-browse-link,.customer-new-request-link { min-height: 42px; justify-content: center; }
