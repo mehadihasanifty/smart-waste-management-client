@@ -49,9 +49,13 @@ export async function proxy(request: NextRequest) {
   const requiredRole = requiredRoleForPath(pathname);
   const session = await readSession(request).catch(() => null);
 
+  if (pathname === "/auth/redirect") {
+    if (session) return redirect(request, dashboardPathForRole(session.role));
+    return NextResponse.next();
+  }
+
   if (isAuthPage) {
     if (session) return redirect(request, dashboardPathForRole(session.role));
-    if (pathname === "/auth/redirect") return redirect(request, "/login");
     return NextResponse.next();
   }
 

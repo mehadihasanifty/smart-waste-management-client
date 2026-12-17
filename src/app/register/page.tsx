@@ -1,16 +1,20 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Eye, EyeOff, LockKeyhole, Mail, Phone, UserRound } from "lucide-react";
+import { Eye, EyeOff, ImagePlus, LockKeyhole, Mail, Phone, Truck, UserRound, Users } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { AuthFrame } from "@/components/auth/auth-frame";
 import { GoogleSignInButton } from "@/components/auth/google-sign-in-button";
 import { authClient } from "@/lib/auth-client";
 import { toast } from "sonner";
+import { prepareProfileImage } from "@/lib/profile-image";
+
+type RegistrationRole = "customer" | "operator";
 
 const registrationSchema = z.object({
   fullName: z.string().trim().min(2, "Enter your full name.").max(80, "Name must be 80 characters or less."),
@@ -24,6 +28,10 @@ type RegistrationValues = z.infer<typeof registrationSchema>;
 export default function RegisterPage() {
   const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
+  const [role, setRole] = useState<RegistrationRole>("customer");
+  const [profileImage, setProfileImage] = useState("");
+  const [isPreparingImage, setIsPreparingImage] = useState(false);
+  const imageInputRef = useRef<HTMLInputElement>(null);
   const {
     register,
     handleSubmit,
@@ -40,6 +48,8 @@ export default function RegisterPage() {
         email: values.email.trim().toLowerCase(),
         phoneNumber: values.phoneNumber.trim(),
         password: values.password,
+        role,
+        image: profileImage || undefined,
         callbackURL: "/auth/redirect",
       });
 
@@ -68,6 +78,14 @@ export default function RegisterPage() {
       description="A few details, then you're ready to book your first collection."
     >
       <form className="auth-form" onSubmit={handleSubmit(onSubmit)} noValidate>
+        <fieldset className="registration-role-picker">
+          <legend>Choose your account type</legend>
+          <div className="registration-role-options">
+            <button type="button" className={`registration-role-card${role === "customer" ? " selected" : ""}`} aria-pressed={role === "customer"} onClick={() => setRole("customer")}><span><Users size={19} aria-hidden="true" /></span><strong>Customer</strong><small>Request and track waste pickups</small></button>
+            <button type="button" className={`registration-role-card${role === "operator" ? " selected" : ""}`} aria-pressed={role === "operator"} onClick={() => setRole("operator")}><span><Truck size={19} aria-hidden="true" /></span><strong>Operator</strong><small>Manage assigned collections</small></button>
+          </div>
+        </fieldset>
+
         <div className="auth-field-grid">
           <div className="auth-field">
             <label htmlFor="fullName">Full name</label>
@@ -95,6 +113,23 @@ export default function RegisterPage() {
             <input id="email" type="email" autoComplete="email" placeholder="you@example.com" aria-invalid={!!errors.email} aria-describedby={errors.email ? "email-error" : undefined} {...register("email")} />
           </div>
           {errors.email && <p className="auth-field-error" id="email-error">{errors.email.message}</p>}
+        </div>
+
+        <div className="registration-avatar-picker">
+          <input ref={imageInputRef} className="registration-avatar-input" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Choose an optional profile photo" onChange={async (event) => {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            setIsPreparingImage(true);
+            try { setProfileImage(await prepareProfileImage(file)); }
+            catch (cause) { toast.error(cause instanceof Error ? cause.message : "This photo could not be prepared."); event.target.value = ""; }
+            finally { setIsPreparingImage(false); }
+          }} />
+          <button type="button" className="registration-avatar-dropzone" onClick={() => imageInputRef.current?.click()} disabled={isPreparingImage}>
+            {profileImage ? <Image src={profileImage} alt="Profile photo preview" width={48} height={48} unoptimized /> : <span className="registration-avatar-placeholder"><ImagePlus size={20} aria-hidden="true" /></span>}
+            <span className="registration-avatar-copy"><strong>{isPreparingImage ? "Preparing photo…" : profileImage ? "Change profile photo" : "Add a profile photo"}</strong><small>Optional · JPEG, PNG, or WebP · up to 5 MB</small></span>
+            <span className="registration-avatar-action">{profileImage ? "Change" : "Upload"}</span>
+          </button>
+          {profileImage && <button type="button" className="registration-avatar-remove" onClick={() => { setProfileImage(""); if (imageInputRef.current) imageInputRef.current.value = ""; }}>Remove photo</button>}
         </div>
 
         <div className="auth-field">

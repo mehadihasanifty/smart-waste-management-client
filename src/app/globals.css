@@ -556,6 +556,16 @@ button { font: inherit; }
 .profile-shell { max-width: 780px; }
 .profile-card { padding: 26px; border: 1px solid #e2e9df; border-radius: 18px; background: #fff; box-shadow: 0 9px 26px rgb(36 69 43 / 5%); }
 .profile-card-intro { display: flex; align-items: center; gap: 14px; margin-bottom: 23px; padding-bottom: 21px; border-bottom: 1px solid #edf0eb; }
+.profile-image-picker { display: flex; flex: 0 0 auto; align-items: center; gap: 12px; }
+.profile-image-preview { width: 68px; height: 68px; display: grid; flex: 0 0 auto; place-items: center; overflow: hidden; border: 1px solid #dce8d8; border-radius: 50%; color: #4e7854; background: #edf4e9; }
+.profile-image-preview img { width: 100%; height: 100%; object-fit: cover; }
+.profile-image-picker > div { display: grid; justify-items: start; gap: 5px; }
+.profile-image-picker > div > strong { color: #395541; font-size: 12px; }
+.profile-image-picker > div > p { margin: 0; color: #89958a; font-size: 10px; }
+.profile-image-input { display: none; }
+.profile-image-button { display: inline-flex; align-items: center; gap: 6px; padding: 6px 9px; border: 1px solid #d9e5d6; border-radius: 999px; color: #396b47; background: #fff; font: inherit; font-size: 9px; font-weight: 700; cursor: pointer; }
+.profile-image-button:disabled { opacity: .55; cursor: wait; }
+.profile-image-remove { padding: 0; border: 0; color: #8b655e; background: transparent; font: inherit; font-size: 9px; cursor: pointer; }
 .profile-large-avatar { width: 52px; height: 52px; display: grid; flex: 0 0 auto; place-items: center; border: 1px solid #dce8d8; border-radius: 16px; color: #4e7854; background: #edf4e9; }
 .profile-card-intro > div > span { color: #8a9a8b; font-size: 9px; font-weight: 750; letter-spacing: .13em; }
 .profile-card-intro h2 { margin: 5px 0 4px; color: #2b4937; font-size: 20px; font-weight: 630; }
@@ -1210,6 +1220,26 @@ button { font: inherit; }
 .auth-divider { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 11px; margin: 21px 0 14px; color: #87968d; font-size: 12px; }
 .auth-divider span:first-child,.auth-divider span:last-child { height: 1px; background: #e9eeea; }
 .auth-form { display: grid; gap: 15px; }
+.registration-role-picker { min-width: 0; margin: 0; padding: 0; border: 0; }
+.registration-role-picker legend { margin-bottom: 9px; color: #354b40; font-size: 13px; font-weight: 650; }
+.registration-role-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.registration-role-card { display: grid; grid-template-columns: 34px 1fr; align-items: center; gap: 3px 9px; padding: 11px; border: 1px solid #e1e9e2; border-radius: 12px; color: #526659; background: #fff; text-align: left; cursor: pointer; transition: border-color .18s, background .18s, box-shadow .18s, transform .18s; }
+.registration-role-card:hover { transform: translateY(-1px); border-color: #a9c5a7; }
+.registration-role-card.selected { border-color: #5b9066; background: #f2f8ef; box-shadow: 0 0 0 2px #6b9f7021; }
+.registration-role-card > span { grid-row: span 2; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; color: #4c8157; background: #e9f2e5; }
+.registration-role-card strong { color: #304d39; font-size: 12px; }
+.registration-role-card small { color: #839087; font-size: 9px; line-height: 1.35; }
+.registration-avatar-picker { display: grid; gap: 7px; }
+.registration-avatar-input { display: none; }
+.registration-avatar-dropzone { display: flex; width: 100%; min-height: 73px; align-items: center; gap: 12px; padding: 10px 12px; border: 1px dashed #bfcfbc; border-radius: 12px; color: #536659; background: #f9fcf7; text-align: left; cursor: pointer; transition: border-color .18s, background .18s; }
+.registration-avatar-dropzone:hover { border-color: #6c9a6d; background: #f3f8ef; }
+.registration-avatar-dropzone > img,.registration-avatar-placeholder { width: 48px; height: 48px; flex: 0 0 auto; border-radius: 50%; object-fit: cover; }
+.registration-avatar-placeholder { display: grid; place-items: center; color: #55815d; background: #e6f0e1; }
+.registration-avatar-copy { display: grid; flex: 1; gap: 4px; }
+.registration-avatar-copy strong { color: #3d5a44; font-size: 11px; }
+.registration-avatar-copy small { color: #849087; font-size: 9px; }
+.registration-avatar-action { padding: 7px 10px; border: 1px solid #d9e5d6; border-radius: 999px; color: #396b47; background: #fff; font-size: 9px; font-weight: 700; }
+.registration-avatar-remove { justify-self: end; padding: 0; border: 0; color: #8b655e; background: transparent; font: inherit; font-size: 10px; cursor: pointer; }
 .auth-field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; }
 .auth-field { min-width: 0; }
 .auth-field label,.auth-label-row label { display: block; margin-bottom: 8px; color: #354b40; font-size: 15px; font-weight: 650; }
