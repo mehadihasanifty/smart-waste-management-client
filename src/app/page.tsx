@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Footer from "@/components/footer";
-import { ArrowDown, ArrowRight, ArrowUpRight, Check, Leaf, Recycle, Sparkles } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Leaf, Recycle } from "lucide-react";
+import { HeroSection } from "@/components/home/hero-section";
 
 const categories = [
   { name: "Paper & cardboard", detail: "Keep it clean and dry", mark: "01", tone: "paper", slug: "paper-cardboard" },
@@ -12,41 +13,7 @@ export default function Home() {
   return (
     <>
     <main id="home">
-      <section className="hero-section">
-        <div className="hero-grid">
-          <div className="hero-copy">
-            <div className="eyebrow"><span className="eyebrow-spark"><Sparkles size={13} /></span> A smarter way to let go</div>
-            <h1>Make room for<br />a <span>better kind</span><br />of tomorrow.</h1>
-            <p className="hero-description">Reliable waste collection, thoughtful sorting, and a little more care for the place we call home.</p>
-            <div className="hero-actions">
-              <Link className="button-primary" href="/register">Schedule a pickup <ArrowUpRight size={17} /></Link>
-              <Link className="button-quiet" href="/#services">See how it works <ArrowRight size={16} /></Link>
-            </div>
-            <div className="hero-proof">
-              <div className="proof-avatars" aria-hidden="true"><span>R</span><span>M</span><span>A</span><span><Leaf size={13} /></span></div>
-              <div><div className="proof-stars">★★★★★</div><p>Small steps. A cleaner community.</p></div>
-            </div>
-          </div>
-
-          <div className="hero-art" aria-label="Illustration of a cleaner neighborhood and a collection route">
-            <div className="art-orbit orbit-one" />
-            <div className="art-orbit orbit-two" />
-            <div className="art-topline"><span className="live-indicator" /> LOCAL COLLECTION <span className="art-topline-right">01 / 03</span></div>
-            <div className="sun-disc" />
-            <div className="hill hill-back" />
-            <div className="hill hill-front" />
-            <div className="art-path" />
-            <div className="little-house house-one"><span /><i /><b /></div>
-            <div className="little-house house-two"><span /><i /><b /></div>
-            <div className="art-tree tree-one"><i /><span /></div>
-            <div className="art-tree tree-two"><i /><span /></div>
-            <div className="recycle-bin"><span className="bin-lid" /><span className="bin-body"><Recycle size={30} /></span><span className="bin-wheels"><i /><i /></span></div>
-            <div className="route-card"><span className="route-icon"><Recycle size={17} /></span><span><strong>Picked up with care</strong><small>Sorted for a second life</small></span><Check size={17} className="route-check" /></div>
-            <span className="art-stamp">LESS<br />WASTE<br /><b>MORE</b><br />LIFE</span>
-          </div>
-        </div>
-        <a className="scroll-cue" href="#about"><span>Scroll to explore</span><ArrowDown size={14} /></a>
-      </section>
+      <HeroSection />
 
       <section className="intro-strip" id="about">
         <div className="intro-label"><span>OUR PROMISE</span><i /></div>
