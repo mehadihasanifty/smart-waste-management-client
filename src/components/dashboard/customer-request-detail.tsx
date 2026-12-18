@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { ArrowLeft, CalendarDays, Check, CheckCircle2, ClipboardList, Clock3, Leaf, MapPin, PackageCheck, Phone, RefreshCw, RotateCcw, Truck, UserRound } from "lucide-react";
+import { ArrowLeft, CalendarDays, Check, CheckCircle2, ClipboardList, Clock3, MapPin, PackageCheck, Phone, RefreshCw, RotateCcw, Truck, UserRound } from "lucide-react";
 import { toast } from "sonner";
 import { apiFetch } from "@/lib/api-client";
 import { CustomerPaymentAction } from "@/components/dashboard/workflow/customer-payment-action";
@@ -56,7 +56,7 @@ function statusTone(status: string) {
   const value = normalizedStatus(status);
   if (["completed", "collected", "done", "paid"].includes(value)) return "completed";
   if (value === "awaiting payment") return "pending";
-  if (["cancelled", "canceled", "rejected"].includes(value)) return "cancelled";
+  if (["cancelled", "canceled", "failed", "rejected"].includes(value)) return "cancelled";
   if (["approved", "scheduled", "pickup scheduled", "confirmed", "assigned", "in progress", "collection started"].includes(value)) return "scheduled";
   if (["requested", "pending", "awaiting approval", "pending approval"].includes(value)) return "pending";
   return "other";
@@ -102,13 +102,15 @@ export function CustomerRequestDetail({ requestId }: { requestId: string }) {
 
   useEffect(() => {
     const controller = new AbortController();
-    setIsLoading(true);
-    void loadDetails(controller.signal).then((data) => {
-      if (!controller.signal.aborted) { setDetails(data); setError(""); }
-    }).catch((cause: unknown) => {
-      if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : "Request details could not be loaded.");
-    }).finally(() => { if (!controller.signal.aborted) setIsLoading(false); });
-    return () => controller.abort();
+    const timer = window.setTimeout(() => {
+      setIsLoading(true);
+      void loadDetails(controller.signal).then((data) => {
+        if (!controller.signal.aborted) { setDetails(data); setError(""); }
+      }).catch((cause: unknown) => {
+        if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : "Request details could not be loaded.");
+      }).finally(() => { if (!controller.signal.aborted) setIsLoading(false); });
+    }, 0);
+    return () => { window.clearTimeout(timer); controller.abort(); };
   }, [loadDetails, reloadKey]);
 
   async function cancelRequest() {
@@ -183,7 +185,7 @@ export function CustomerRequestDetail({ requestId }: { requestId: string }) {
 
           <section className="request-detail-card"><div className="request-section-title"><div><span>COLLECTION TEAM</span><h2>Assigned Operator</h2></div><UserRound size={19} aria-hidden="true" /></div>{details.operator ? <div className="request-operator"><strong>{details.operator.name}</strong>{details.operator.email && <a href={`mailto:${details.operator.email}`}>{details.operator.email}</a>}{details.operator.phoneNumber && <a href={`tel:${details.operator.phoneNumber}`}><Phone size={14} aria-hidden="true" />{details.operator.phoneNumber}</a>}</div> : <p className="request-detail-muted">An Operator has not been assigned yet.</p>}</section>
 
-          <section className="request-detail-card"><div className="request-section-title"><div><span>FEES & PAYMENT</span><h2>Collection charges</h2></div><span className={`request-status-badge ${statusTone(details.paymentStatus)}`}>{details.paymentStatus}</span></div><dl className="request-detail-facts"><div><dt>Estimated collection fee</dt><dd>{formatEstimate(details)}</dd></div><div><dt>Final collection fee</dt><dd>{formatFinalFee(details)}</dd></div><div><dt>Payment status</dt><dd>{details.paymentStatus}</dd></div></dl>{status === "awaiting payment" && details.paymentStatus.toLowerCase() !== "paid" && <><p className="request-detail-muted">The final fee has been confirmed from the actual collected weights and saved category prices. Payment is now due.</p><CustomerPaymentAction requestId={details.id} disabled={details.finalCollectionFee === null} /></>}{details.paymentStatus.toLowerCase() === "paid" && <p className="workflow-payment-confirmed"><CheckCircle2 size={16} aria-hidden="true" /> Payment is confirmed. The Operator can now record recycling details.</p>}</section>
+          <section className="request-detail-card"><div className="request-section-title"><div><span>FEES & PAYMENT</span><h2>Collection charges</h2></div><span className={`request-status-badge ${statusTone(details.paymentStatus)}`}>{details.paymentStatus}</span></div><dl className="request-detail-facts"><div><dt>Estimated collection fee</dt><dd>{formatEstimate(details)}</dd></div><div><dt>Final collection fee</dt><dd>{formatFinalFee(details)}</dd></div><div><dt>Payment status</dt><dd>{details.paymentStatus}</dd></div></dl>{status === "awaiting payment" && details.paymentStatus.toLowerCase() !== "paid" && <><p className="request-detail-muted">{details.paymentStatus.toLowerCase() === "failed" ? "The previous payment attempt failed. No payment was recorded; you can safely try again." : details.paymentStatus.toLowerCase() === "cancelled" || details.paymentStatus.toLowerCase() === "canceled" ? "The previous checkout expired without payment. No payment was recorded; you can safely try again." : "The final fee has been confirmed from the actual collected weights and saved category prices. Payment is now due."}</p><CustomerPaymentAction requestId={details.id} disabled={details.finalCollectionFee === null} /></>}{details.paymentStatus.toLowerCase() === "paid" && <p className="workflow-payment-confirmed"><CheckCircle2 size={16} aria-hidden="true" /> Payment is confirmed. The Operator can now record recycling details.</p>}</section>
 
           <section className="request-detail-card"><div className="request-section-title"><div><span>OPERATOR UPDATE</span><h2>Collection notes</h2></div><Truck size={19} aria-hidden="true" /></div><p className="request-detail-prose">{details.collectionNotes || "No collection notes have been added yet."}</p></section>
           <section className="request-detail-card request-recycling-detail"><div className="request-section-title"><div><span>RECOVERY & REUSE</span><h2>Recycling summary</h2></div><span className={`request-status-badge ${details.processingStatus === "PROCESSED" ? "completed" : "pending"}`}>{details.processingStatus}</span></div>{details.categories.some((item) => item.recycling?.processingStatus === "PROCESSED") ? <div className="request-recycling-list">{details.categories.map((item, index) => item.recycling?.processingStatus === "PROCESSED" && <article key={`${item.categoryId || item.name}-${index}`}><header><strong>{item.name}</strong><span className="request-status-badge completed">PROCESSED</span></header><div><span>Actual collected<strong>{formatWeight(item.recycling.actualWeightKg ?? item.actualWeightKg)}</strong></span><span>Recyclable<strong>{formatWeight(item.recycling.recyclableWeightKg)}</strong></span><span>Non-recyclable<strong>{formatWeight(item.recycling.nonRecyclableWeightKg)}</strong></span></div>{item.recycling.recyclingCenter && <p><strong>Recycling center:</strong> {item.recycling.recyclingCenter.name}{item.recycling.recyclingCenter.city ? ` · ${item.recycling.recyclingCenter.city}` : ""}{item.recycling.recyclingCenter.address ? ` · ${item.recycling.recyclingCenter.address}` : ""}</p>}{item.recycling.processingNotes && <p>{item.recycling.processingNotes}</p>}</article>)}</div> : <p className="request-detail-prose">{details.recyclingSummary || "Sorting and recycling details will appear here after the Operator processes your collected waste."}</p>}</section>

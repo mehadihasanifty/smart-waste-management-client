@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   description: "Confirm the payment result for your collection request.",
 };
 
-export default async function PaymentReturnPage({ searchParams }: { searchParams: Promise<{ session_id?: string; request_id?: string }> }) {
+export default async function PaymentReturnPage({ searchParams }: { searchParams: Promise<{ session_id?: string; request_id?: string; cancelled?: string }> }) {
   const query = await searchParams;
-  return <PaymentReturn sessionId={query.session_id ?? ""} requestId={query.request_id ?? ""} />;
+  return <PaymentReturn sessionId={query.session_id ?? ""} requestId={query.request_id ?? ""} cancelled={query.cancelled === "1"} />;
 }
