@@ -334,7 +334,7 @@ button { font: inherit; }
 .services-request-button { min-height: 49px; border-radius: 999px; }
 .services-process-link { display: inline-flex; align-items: center; gap: 8px; color: #58715f; font-size: 13px; font-weight: 650; transition: gap .18s; }
 .services-process-link:hover { gap: 12px; }
-.services-hero-visual { position: relative; min-height: 316px; display: grid; place-items: center; overflow: hidden; border: 1px solid #e1eadc; border-radius: 28px; background: radial-gradient(circle at 50% 47%, #fafff4 0, #eef5e8 48%, #e4eedf 100%); box-shadow: 0 24px 60px rgb(38 73 45 / 9%); }
+.services-hero-visual { position: relative; min-height: 316px; display: grid; place-items: center; overflow: hidden; border: 1px solid #e1eadc; border-radius: 28px; background: linear-gradient(180deg, rgb(14 37 26 / 8%), rgb(14 37 26 / 18%)), url("/image/service_image.jpeg") center 54% / cover no-repeat; box-shadow: 0 24px 60px rgb(38 73 45 / 9%); }
 .services-visual-orbit { position: absolute; width: 250px; height: 250px; border: 1px solid rgb(93 135 91 / 16%); border-radius: 50%; }
 .services-visual-orbit-one { transform: scale(1.2); }
 .services-visual-orbit-two { transform: scale(1.65); border-color: rgb(93 135 91 / 10%); }

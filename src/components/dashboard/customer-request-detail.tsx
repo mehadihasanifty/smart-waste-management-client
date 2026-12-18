@@ -55,7 +55,7 @@ function normalizedStatus(status: string) { return status.toLowerCase().replace(
 function statusTone(status: string) {
   const value = normalizedStatus(status);
   if (["completed", "collected", "done", "paid"].includes(value)) return "completed";
-  if (value === "awaiting payment") return "pending";
+  if (["awaiting payment", "unpaid", "pending"].includes(value)) return "pending";
   if (["cancelled", "canceled", "failed", "rejected"].includes(value)) return "cancelled";
   if (["approved", "scheduled", "pickup scheduled", "confirmed", "assigned", "in progress", "collection started"].includes(value)) return "scheduled";
   if (["requested", "pending", "awaiting approval", "pending approval"].includes(value)) return "pending";
@@ -83,7 +83,7 @@ function formatFinalFee(details: RequestDetails) {
   const parts = Object.entries(details.finalCollectionFeeByCurrency ?? {}).map(([currency, amount]) => formatMoney(amount, currency === "UNSPECIFIED" ? null : currency));
   return parts.length ? parts.join(" + ") : "Not available yet";
 }
-function canCancel(status: string) { return ["requested", "approved", "scheduled"].includes(normalizedStatus(status)); }
+function canCancel(status: string, collectionStartedAt: string | null) { return !collectionStartedAt && ["requested", "approved", "scheduled"].includes(normalizedStatus(status)); }
 
 export function CustomerRequestDetail({ requestId }: { requestId: string }) {
   const [details, setDetails] = useState<RequestDetails | null>(null);
@@ -146,6 +146,7 @@ export function CustomerRequestDetail({ requestId }: { requestId: string }) {
     : status === "paid" ? 6
       : status === "awaiting payment" ? 5
         : status === "collected" ? 4
+          : details.collectionStartedAt ? 3
           : ["collection started", "collection in progress", "in progress", "picked up"].includes(status) ? 3
             : status === "scheduled" || status === "pickup scheduled" ? 2
               : status === "approved" || status === "assigned" || status === "confirmed" ? 1 : 0;
@@ -191,7 +192,7 @@ export function CustomerRequestDetail({ requestId }: { requestId: string }) {
           <section className="request-detail-card request-recycling-detail"><div className="request-section-title"><div><span>RECOVERY & REUSE</span><h2>Recycling summary</h2></div><span className={`request-status-badge ${details.processingStatus === "PROCESSED" ? "completed" : "pending"}`}>{details.processingStatus}</span></div>{details.categories.some((item) => item.recycling?.processingStatus === "PROCESSED") ? <div className="request-recycling-list">{details.categories.map((item, index) => item.recycling?.processingStatus === "PROCESSED" && <article key={`${item.categoryId || item.name}-${index}`}><header><strong>{item.name}</strong><span className="request-status-badge completed">PROCESSED</span></header><div><span>Actual collected<strong>{formatWeight(item.recycling.actualWeightKg ?? item.actualWeightKg)}</strong></span><span>Recyclable<strong>{formatWeight(item.recycling.recyclableWeightKg)}</strong></span><span>Non-recyclable<strong>{formatWeight(item.recycling.nonRecyclableWeightKg)}</strong></span></div>{item.recycling.recyclingCenter && <p><strong>Recycling center:</strong> {item.recycling.recyclingCenter.name}{item.recycling.recyclingCenter.city ? ` · ${item.recycling.recyclingCenter.city}` : ""}{item.recycling.recyclingCenter.address ? ` · ${item.recycling.recyclingCenter.address}` : ""}</p>}{item.recycling.processingNotes && <p>{item.recycling.processingNotes}</p>}</article>)}</div> : <p className="request-detail-prose">{details.recyclingSummary || "Sorting and recycling details will appear here after the Operator processes your collected waste."}</p>}</section>
         </div>
 
-        {canCancel(details.status) ? <section className="request-cancel-card"><div><strong>Need to cancel this pickup?</strong><p>You can cancel while the request is requested, approved, or scheduled.</p></div>{showCancelConfirm ? <div className="request-cancel-actions"><button type="button" className="request-cancel-keep" disabled={isCancelling} onClick={() => setShowCancelConfirm(false)}>Keep request</button><button type="button" className="request-cancel-confirm" disabled={isCancelling} onClick={cancelRequest}>{isCancelling ? "Cancelling…" : "Confirm cancellation"}</button></div> : <button type="button" className="request-cancel-open" onClick={() => setShowCancelConfirm(true)}>Cancel request</button>}</section>
+        {canCancel(details.status, details.collectionStartedAt) ? <section className="request-cancel-card"><div><strong>Need to cancel this pickup?</strong><p>You can cancel while the request is requested, approved, or scheduled.</p></div>{showCancelConfirm ? <div className="request-cancel-actions"><button type="button" className="request-cancel-keep" disabled={isCancelling} onClick={() => setShowCancelConfirm(false)}>Keep request</button><button type="button" className="request-cancel-confirm" disabled={isCancelling} onClick={cancelRequest}>{isCancelling ? "Cancelling…" : "Confirm cancellation"}</button></div> : <button type="button" className="request-cancel-open" onClick={() => setShowCancelConfirm(true)}>Cancel request</button>}</section>
           : !isTerminal && <p className="request-cancel-unavailable">Cancellation is unavailable after collection has started.</p>}
         <div className="request-detail-footer"><Link href="/dashboard/requests"><ArrowLeft size={15} aria-hidden="true" /> Back to all requests</Link><span><CalendarDays size={15} aria-hidden="true" /> Updated {formatDate(details.updatedAt)}</span><span><CheckCircle2 size={15} aria-hidden="true" /> Customer-only request details</span></div>
       </div>

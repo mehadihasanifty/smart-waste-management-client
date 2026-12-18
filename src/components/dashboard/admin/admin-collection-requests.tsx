@@ -29,15 +29,17 @@ export function AdminCollectionRequests() {
 
   useEffect(() => {
     const controller = new AbortController();
-    setLoading(true);
-    void apiFetch("/api/admin/requests", { signal: controller.signal }).then(async (response) => {
-      const payload = await response.json() as { requests?: AdminRequestRow[]; message?: string };
-      if (!response.ok) throw new Error(payload.message || "Requests could not be loaded.");
-      if (!controller.signal.aborted) { setRequests(payload.requests ?? []); setError(""); }
-    }).catch((cause: unknown) => {
-      if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : "Requests could not be loaded.");
-    }).finally(() => { if (!controller.signal.aborted) setLoading(false); });
-    return () => controller.abort();
+    const timer = window.setTimeout(() => {
+      setLoading(true);
+      void apiFetch("/api/admin/requests", { signal: controller.signal }).then(async (response) => {
+        const payload = await response.json() as { requests?: AdminRequestRow[]; message?: string };
+        if (!response.ok) throw new Error(payload.message || "Requests could not be loaded.");
+        if (!controller.signal.aborted) { setRequests(payload.requests ?? []); setError(""); }
+      }).catch((cause: unknown) => {
+        if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : "Requests could not be loaded.");
+      }).finally(() => { if (!controller.signal.aborted) setLoading(false); });
+    }, 0);
+    return () => { window.clearTimeout(timer); controller.abort(); };
   }, [reload]);
 
   const visibleRequests = useMemo(() => requests.filter((request) => {
@@ -57,8 +59,8 @@ export function AdminCollectionRequests() {
 
         <section className="admin-request-toolbar" aria-label="Search and filter collection requests">
           <label><Search size={16} aria-hidden="true" /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search request number or Customer" aria-label="Search by request number or Customer name" /></label>
-          <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} aria-label="Filter by request status"><option value="all">All request statuses</option><option value="requested">Requested</option><option value="approved">Approved</option><option value="scheduled">Scheduled</option><option value="in progress">In progress</option><option value="collected">Collected</option><option value="awaiting payment">Awaiting payment</option><option value="paid">Paid</option><option value="completed">Completed</option><option value="rejected">Rejected</option><option value="cancelled">Cancelled</option></select>
-          <select value={paymentFilter} onChange={(event) => setPaymentFilter(event.target.value)} aria-label="Filter by payment status"><option value="all">All payment statuses</option><option value="unpaid">Unpaid</option><option value="paid">Paid</option><option value="success">Success</option><option value="failed">Failed</option><option value="pending">Pending</option></select>
+          <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} aria-label="Filter by request status"><option value="all">All request statuses</option><option value="requested">Requested</option><option value="approved">Approved</option><option value="scheduled">Scheduled</option><option value="collected">Collected</option><option value="awaiting payment">Awaiting payment</option><option value="paid">Paid</option><option value="completed">Completed</option><option value="rejected">Rejected</option><option value="cancelled">Cancelled</option></select>
+          <select value={paymentFilter} onChange={(event) => setPaymentFilter(event.target.value)} aria-label="Filter by payment status"><option value="all">All payment statuses</option><option value="unpaid">Unpaid</option><option value="pending">Pending</option><option value="paid">Paid</option><option value="failed">Failed</option></select>
           <span className="admin-request-results-count">{visibleRequests.length} requests</span>
         </section>
 
@@ -91,7 +93,7 @@ type AdminRequestDetails = {
 
 function hasCollectionStarted(request: AdminRequestDetails) {
   const state = normalized(request.status);
-  return ["in progress", "collection started", "picked up", "collected", "awaiting payment", "completed", "done"].includes(state)
+  return ["in progress", "collection started", "picked up", "collected", "awaiting payment", "paid", "completed", "done"].includes(state)
     || Boolean(request.collectionStartedAt || request.collectedAt || request.completedAt)
     || request.categories.some((category) => category.actualWeightKg !== null);
 }
@@ -108,39 +110,42 @@ export function AdminRequestDetailsPage({ requestId }: { requestId: string }) {
 
   useEffect(() => {
     const controller = new AbortController();
-    setLoading(true);
-    void Promise.all([
-      apiFetch(`/api/admin/requests/${encodeURIComponent(requestId)}`, { signal: controller.signal }),
-      apiFetch("/api/admin/operators", { signal: controller.signal }),
-    ]).then(async ([requestResponse, operatorResponse]) => {
-      const [requestPayload, operatorPayload] = await Promise.all([
-        requestResponse.json() as Promise<{ request?: AdminRequestDetails; message?: string }>,
-        operatorResponse.json() as Promise<{ operators?: AdminOperatorOption[]; message?: string }>,
-      ]);
-      if (!requestResponse.ok || !requestPayload.request) throw new Error(requestPayload.message || "Request details could not be loaded.");
-      if (!operatorResponse.ok) throw new Error(operatorPayload.message || "Operator options could not be loaded.");
-      if (!controller.signal.aborted) {
-        setRecord(requestPayload.request);
-        const active = (operatorPayload.operators ?? []).filter((operator) => operator.isActive);
-        setOperators(active);
-        setSelectedOperatorId((current) => current || requestPayload.request?.operator?.id || active[0]?.id || "");
-        setRejectionReason(""); setError("");
-      }
-    }).catch((cause: unknown) => {
-      if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : "Request details could not be loaded.");
-    }).finally(() => { if (!controller.signal.aborted) setLoading(false); });
-    return () => controller.abort();
+    const timer = window.setTimeout(() => {
+      setLoading(true);
+      void Promise.all([
+        apiFetch(`/api/admin/requests/${encodeURIComponent(requestId)}`, { signal: controller.signal }),
+        apiFetch("/api/admin/operators", { signal: controller.signal }),
+      ]).then(async ([requestResponse, operatorResponse]) => {
+        const [requestPayload, operatorPayload] = await Promise.all([
+          requestResponse.json() as Promise<{ request?: AdminRequestDetails; message?: string }>,
+          operatorResponse.json() as Promise<{ operators?: AdminOperatorOption[]; message?: string }>,
+        ]);
+        if (!requestResponse.ok || !requestPayload.request) throw new Error(requestPayload.message || "Request details could not be loaded.");
+        if (!operatorResponse.ok) throw new Error(operatorPayload.message || "Operator options could not be loaded.");
+        if (!controller.signal.aborted) {
+          setRecord(requestPayload.request);
+          const active = (operatorPayload.operators ?? []).filter((operator) => operator.isActive);
+          setOperators(active);
+          setSelectedOperatorId((current) => current || requestPayload.request?.operator?.id || active[0]?.id || "");
+          setRejectionReason(""); setError("");
+        }
+      }).catch((cause: unknown) => {
+        if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : "Request details could not be loaded.");
+      }).finally(() => { if (!controller.signal.aborted) setLoading(false); });
+    }, 0);
+    return () => { window.clearTimeout(timer); controller.abort(); };
   }, [requestId, reload]);
 
-  async function runAction(action: "approve" | "assign" | "reject", event?: FormEvent<HTMLFormElement>) {
+  async function runAction(action: "approve" | "assign" | "reject" | "cancel", event?: FormEvent<HTMLFormElement>) {
     event?.preventDefault();
-    if (action !== "reject" && !selectedOperatorId) { toast.error("Select an active Operator first."); return; }
+    if (action === "cancel" && !window.confirm("Cancel this collection request before collection starts?")) return;
+    if (action !== "reject" && action !== "cancel" && !selectedOperatorId) { toast.error("Select an active Operator first."); return; }
     if (action === "reject" && rejectionReason.trim().length < 5) { toast.error("Enter a rejection reason with at least 5 characters."); return; }
     setBusy(true);
     try {
       const response = await apiFetch(`/api/admin/requests/${encodeURIComponent(requestId)}/${action}`, {
         method: "PATCH", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(action === "reject" ? { reason: rejectionReason.trim() } : { operatorId: selectedOperatorId }),
+        body: JSON.stringify(action === "reject" ? { reason: rejectionReason.trim() } : action === "cancel" ? {} : { operatorId: selectedOperatorId }),
       });
       const payload = await response.json() as { message?: string };
       if (!response.ok) throw new Error(payload.message || "The request could not be updated.");
@@ -172,6 +177,7 @@ export function AdminRequestDetailsPage({ requestId }: { requestId: string }) {
       {!hasCollectionStarted(record) && !["rejected", "cancelled", "completed"].includes(normalized(record.status)) && <section className="admin-request-actions-panel"><header><span className="dashboard-eyebrow"><Check size={15} aria-hidden="true" /> ADMIN REVIEW ACTIONS</span><h2>Approve, assign or reject this request</h2><p>Notifications are saved for the Customer and Operator after the request is updated.</p></header>
         <form className="admin-request-approve-form" onSubmit={(event) => void runAction(needsApproval(record.status) ? "approve" : "assign", event)}><label>Active Operator<select value={selectedOperatorId} onChange={(event) => setSelectedOperatorId(event.target.value)}><option value="">Select an active Operator</option>{operators.map((operator) => <option key={operator.id} value={operator.id}>{operator.name}{operator.email ? ` · ${operator.email}` : ""}{operator.id === record.operator?.id ? " · currently assigned" : ""}</option>)}</select><small>Only active Operator accounts can be assigned.</small></label><button className="admin-request-approve-button" type="submit" disabled={busy || !operators.length}>{busy ? <LoaderCircle className="admin-request-spinner" size={16} /> : <Check size={16} />}{needsApproval(record.status) ? "Approve & assign" : record.operator ? "Reassign Operator" : "Assign Operator"}</button></form>
         <form className="admin-request-reject-form" onSubmit={(event) => void runAction("reject", event)}><label>Rejection reason<textarea value={rejectionReason} onChange={(event) => setRejectionReason(event.target.value)} minLength={5} maxLength={500} rows={3} placeholder="Explain why this request cannot be accepted." required /></label><button type="submit" disabled={busy || rejectionReason.trim().length < 5}><XCircle size={15} aria-hidden="true" /> Reject request</button></form>
+        <form className="admin-request-reject-form admin-request-cancel-form" onSubmit={(event) => void runAction("cancel", event)}><button type="submit" disabled={busy}><XCircle size={15} aria-hidden="true" /> Cancel request</button></form>
       </section>}
       {hasCollectionStarted(record) && <p className="admin-request-locked-note"><Clock3 size={15} aria-hidden="true" /> Assignment and rejection are locked because collection has started.</p>}
     </>}

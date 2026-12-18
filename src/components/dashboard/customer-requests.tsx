@@ -21,7 +21,7 @@ type RequestRow = {
 
 const statusOptions = [
   ["ALL", "All statuses"], ["REQUESTED", "Requested"], ["APPROVED", "Approved"],
-  ["SCHEDULED", "Scheduled"], ["IN_PROGRESS", "In progress"], ["COLLECTED", "Collected"],
+  ["SCHEDULED", "Scheduled"], ["COLLECTED", "Collected"],
   ["AWAITING_PAYMENT", "Awaiting payment"], ["PAID", "Paid"],
   ["COMPLETED", "Completed"], ["CANCELLED", "Cancelled"], ["REJECTED", "Rejected"],
 ];

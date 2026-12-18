@@ -90,28 +90,33 @@ export function OperatorRequestWorkflow({ requestId }: { requestId: string }) {
   }, [requestId]);
 
   useEffect(() => {
-    const now = new Date();
-    const localToday = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-    setToday(localToday);
-    setCollectionDate(localToday);
+    const timer = window.setTimeout(() => {
+      const now = new Date();
+      const localToday = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+      setToday(localToday);
+      setCollectionDate(localToday);
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, []);
 
   useEffect(() => {
     const controller = new AbortController();
-    setIsLoading(true);
-    void loadDetails(controller.signal).then((request) => {
-      if (controller.signal.aborted) return;
-      setDetails(request);
-      setConfirmedDate(dateInputValue(request.pickup.scheduledDate) || dateInputValue(request.pickup.preferredDate));
-      setConfirmedTimeSlot(request.pickup.scheduledTimeSlot || request.pickup.preferredTimeSlot || "");
-      setCollectionNotes(request.collectionNotes || "");
-      setActualWeights(Object.fromEntries(request.categories.map((item) => [item.itemIndex, item.actualWeightKg === null ? "" : String(item.actualWeightKg)])));
-      if (request.collectionDate) setCollectionDate(dateInputValue(request.collectionDate));
-      setError("");
-    }).catch((cause: unknown) => {
-      if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : "Request details could not be loaded.");
-    }).finally(() => { if (!controller.signal.aborted) setIsLoading(false); });
-    return () => controller.abort();
+    const timer = window.setTimeout(() => {
+      setIsLoading(true);
+      void loadDetails(controller.signal).then((request) => {
+        if (controller.signal.aborted) return;
+        setDetails(request);
+        setConfirmedDate(dateInputValue(request.pickup.scheduledDate) || dateInputValue(request.pickup.preferredDate));
+        setConfirmedTimeSlot(request.pickup.scheduledTimeSlot || request.pickup.preferredTimeSlot || "");
+        setCollectionNotes(request.collectionNotes || "");
+        setActualWeights(Object.fromEntries(request.categories.map((item) => [item.itemIndex, item.actualWeightKg === null ? "" : String(item.actualWeightKg)])));
+        if (request.collectionDate) setCollectionDate(dateInputValue(request.collectionDate));
+        setError("");
+      }).catch((cause: unknown) => {
+        if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : "Request details could not be loaded.");
+      }).finally(() => { if (!controller.signal.aborted) setIsLoading(false); });
+    }, 0);
+    return () => { window.clearTimeout(timer); controller.abort(); };
   }, [loadDetails, reloadKey]);
 
   async function saveSchedule(event: FormEvent<HTMLFormElement>) {
@@ -219,9 +224,10 @@ export function OperatorRequestWorkflow({ requestId }: { requestId: string }) {
   if (!details) return null;
 
   const status = normalizedStatus(details.status);
-  const canSchedule = ["approved", "assigned", "scheduled", "pickup scheduled", "confirmed"].includes(status);
-  const isScheduled = ["scheduled", "pickup scheduled"].includes(status);
-  const isInProgress = ["in progress", "collection started"].includes(status);
+  const collectionStarted = Boolean(details.collectionStartedAt) || ["in progress", "collection started", "picked up"].includes(status);
+  const canSchedule = !collectionStarted && ["approved", "assigned", "scheduled", "pickup scheduled", "confirmed"].includes(status);
+  const isScheduled = !collectionStarted && ["scheduled", "pickup scheduled"].includes(status);
+  const isInProgress = collectionStarted;
   const isAwaitingPayment = status === "awaiting payment";
   const isFinalFeeConfirmed = isAwaitingPayment || Boolean(details.finalFeeConfirmedAt || details.finalCollectionFee !== null);
   const isCollected = ["collected", "awaiting payment", "completed", "done"].includes(status);
@@ -235,7 +241,7 @@ export function OperatorRequestWorkflow({ requestId }: { requestId: string }) {
 
         <section className="operator-workflow-card" aria-labelledby="operator-request-information"><header className="operator-workflow-card-heading"><div><span>STEP 01 · REQUEST INFORMATION</span><h2 id="operator-request-information">Pickup details</h2></div><UserRound size={19} aria-hidden="true" /></header>
           <div className="operator-customer-contact"><div><small>CUSTOMER</small><strong>{details.customer.name}</strong></div>{details.customer.phoneNumber && <a href={`tel:${details.customer.phoneNumber}`}><Phone size={14} aria-hidden="true" />{details.customer.phoneNumber}</a>}{details.customer.email && <a href={`mailto:${details.customer.email}`}>{details.customer.email}</a>}</div>
-          <div className="operator-pickup-summary"><div><MapPin size={17} aria-hidden="true" /><div><small>PICKUP ADDRESS{details.pickup.serviceArea ? ` · ${details.pickup.serviceArea}` : ""}</small><strong>{details.pickup.address}</strong></div></div><div><CalendarDays size={17} aria-hidden="true" /><div><small>CUSTOMER'S PREFERRED PICKUP</small><strong>{displayDate(details.pickup.preferredDate)}{details.pickup.preferredTimeSlot ? ` · ${details.pickup.preferredTimeSlot}` : ""}</strong></div></div></div>
+          <div className="operator-pickup-summary"><div><MapPin size={17} aria-hidden="true" /><div><small>PICKUP ADDRESS{details.pickup.serviceArea ? ` · ${details.pickup.serviceArea}` : ""}</small><strong>{details.pickup.address}</strong></div></div><div><CalendarDays size={17} aria-hidden="true" /><div><small>CUSTOMER&apos;S PREFERRED PICKUP</small><strong>{displayDate(details.pickup.preferredDate)}{details.pickup.preferredTimeSlot ? ` · ${details.pickup.preferredTimeSlot}` : ""}</strong></div></div></div>
           {details.pickup.instructions && <div className="operator-customer-instructions"><strong>Customer instructions</strong><p>{details.pickup.instructions}</p></div>}
           <div className="operator-workflow-categories">{details.categories.map((item) => <article key={item.itemIndex}><div><strong>{item.categoryName}</strong>{item.description && <p>{item.description}</p>}</div><span>Estimated weight<strong>{displayWeight(item.estimatedWeightKg)}</strong></span>{isCollected && <><span>Actual weight<strong>{displayWeight(item.actualWeightKg)}</strong></span><span>Saved price / kg<strong>{displayFee(item.unitPricePerKg, item.priceCurrency)}</strong></span></>}</article>)}</div>
         </section>
@@ -244,7 +250,7 @@ export function OperatorRequestWorkflow({ requestId }: { requestId: string }) {
           <form className="operator-workflow-form" onSubmit={saveSchedule}><label>Confirmed pickup date<input type="date" min={today || undefined} required value={confirmedDate} onChange={(event) => setConfirmedDate(event.target.value)} /></label><label>Pickup time slot<select required value={confirmedTimeSlot} onChange={(event) => setConfirmedTimeSlot(event.target.value)}><option value="">Choose a time slot</option>{pickupSlots.map((slot) => <option value={slot.value} key={slot.value}>{slot.label}</option>)}</select></label><div className="operator-workflow-form-footer"><p>{isScheduled ? `Current schedule: ${displayDate(details.pickup.scheduledDate)} · ${details.pickup.scheduledTimeSlot || "Time not set"}` : "The request will move to SCHEDULED after you save this pickup time."}</p><button type="submit" disabled={isSavingSchedule || !confirmedDate || !confirmedTimeSlot}><CalendarDays size={15} aria-hidden="true" />{isSavingSchedule ? "Saving…" : isScheduled ? "Update schedule" : "Confirm schedule"}</button></div></form>
         </section>}
 
-        {isScheduled && <section className="operator-start-collection"><div><strong>Pickup is scheduled</strong><p>Start collection when you arrive. This changes the status to IN_PROGRESS and prevents direct customer cancellation.</p></div><button type="button" disabled={isStarting} onClick={startCollection}>{isStarting ? "Starting…" : "Begin collection"}<Truck size={15} aria-hidden="true" /></button></section>}
+        {isScheduled && <section className="operator-start-collection"><div><strong>Pickup is scheduled</strong><p>Start collection when you arrive. The request stays SCHEDULED until you save the actual collected weights; customers cannot cancel after collection starts.</p></div><button type="button" disabled={isStarting} onClick={startCollection}>{isStarting ? "Starting…" : "Begin collection"}<Truck size={15} aria-hidden="true" /></button></section>}
 
         {isInProgress && <section className="operator-workflow-card" aria-labelledby="operator-collection-title"><header className="operator-workflow-card-heading"><div><span>STEP 03 · RECORD COLLECTION</span><h2 id="operator-collection-title">Actual waste collected</h2></div><Scale size={19} aria-hidden="true" /></header>
           <p className="operator-workflow-help">Enter the actual weight measured after collection for every selected category. This replaces the estimate for collection records.</p>
