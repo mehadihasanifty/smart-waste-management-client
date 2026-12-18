@@ -22,12 +22,13 @@ type RequestRow = {
 const statusOptions = [
   ["ALL", "All statuses"], ["REQUESTED", "Requested"], ["APPROVED", "Approved"],
   ["SCHEDULED", "Scheduled"], ["IN_PROGRESS", "In progress"], ["COLLECTED", "Collected"],
+  ["AWAITING_PAYMENT", "Awaiting payment"], ["PAID", "Paid"],
   ["COMPLETED", "Completed"], ["CANCELLED", "Cancelled"], ["REJECTED", "Rejected"],
 ];
 
 function statusTone(status: string) {
   const value = status.toLowerCase().replace(/[_-]+/g, " ");
-  if (["completed", "collected", "done"].includes(value)) return "completed";
+  if (["completed", "collected", "done", "paid"].includes(value)) return "completed";
   if (value === "cancelled" || value === "canceled" || value === "rejected") return "cancelled";
   if (["approved", "scheduled", "pickup scheduled", "confirmed", "assigned", "in progress", "collection started"].includes(value)) return "scheduled";
   if (["requested", "pending", "awaiting approval", "pending approval"].includes(value)) return "pending";

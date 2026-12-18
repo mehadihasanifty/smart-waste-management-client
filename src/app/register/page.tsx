@@ -5,7 +5,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Eye, EyeOff, ImagePlus, LockKeyhole, Mail, Phone, UserRound, Users } from "lucide-react";
+import { Eye, EyeOff, ImagePlus, LockKeyhole, Mail, Phone, ShieldCheck, UserRound, Users } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { AuthFrame } from "@/components/auth/auth-frame";
@@ -26,6 +26,7 @@ type RegistrationValues = z.infer<typeof registrationSchema>;
 export default function RegisterPage() {
   const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
+  const [selectedRole, setSelectedRole] = useState<"customer" | "operator">("customer");
   const [profileImage, setProfileImage] = useState("");
   const [isPreparingImage, setIsPreparingImage] = useState(false);
   const imageInputRef = useRef<HTMLInputElement>(null);
@@ -45,7 +46,7 @@ export default function RegisterPage() {
         email: values.email.trim().toLowerCase(),
         phoneNumber: values.phoneNumber.trim(),
         password: values.password,
-        role: "customer",
+        role: selectedRole,
         image: profileImage || undefined,
         callbackURL: "/auth/redirect",
       });
@@ -64,23 +65,28 @@ export default function RegisterPage() {
       router.replace("/auth/redirect");
       router.refresh();
     } catch {
-      toast.error("We couldn't reach the authentication service. Please try again.");
+      toast.error("The authentication server is unreachable. Start the backend with nodemon index.js, then try again.");
     }
   }
 
   return (
     <AuthFrame
       kicker="START YOUR WASTORIA"
-      heading="Create your account"
-      description="A few details, then you're ready to book your first collection."
+      heading={selectedRole === "operator" ? "Create your Operator account" : "Create your Customer account"}
+      description={selectedRole === "operator" ? "Create your Operator account to manage assigned waste collections." : "A few details, then you're ready to book your first collection."}
     >
       <form className="auth-form" onSubmit={handleSubmit(onSubmit)} noValidate>
         <fieldset className="registration-role-picker">
           <legend>Account type</legend>
           <div className="registration-role-options">
-            <div className="registration-role-card selected"><span><Users size={19} aria-hidden="true" /></span><strong>Customer</strong><small>Request and track waste pickups</small></div>
+            <button className={`registration-role-card${selectedRole === "customer" ? " selected" : ""}`} type="button" aria-pressed={selectedRole === "customer"} onClick={() => setSelectedRole("customer")}>
+              <span><Users size={19} aria-hidden="true" /></span><strong>Customer</strong><small>Request and track waste pickups</small>
+            </button>
+            <button className={`registration-role-card${selectedRole === "operator" ? " selected" : ""}`} type="button" aria-pressed={selectedRole === "operator"} onClick={() => setSelectedRole("operator")}>
+              <span><ShieldCheck size={19} aria-hidden="true" /></span><strong>Operator</strong><small>Manage assigned waste pickups</small>
+            </button>
           </div>
-          <p className="registration-admin-note">Operator accounts are created by an Admin.</p>
+          <p className="registration-admin-note">Choose the account type you want to create.</p>
         </fieldset>
 
         <div className="auth-field-grid">
@@ -142,7 +148,7 @@ export default function RegisterPage() {
         </div>
 
         <button className="auth-submit-button" type="submit" disabled={isSubmitting}>
-          {isSubmitting ? "Creating your account…" : "Create account"}
+          {isSubmitting ? `Creating your ${selectedRole} account…` : `Create ${selectedRole} account`}
           {!isSubmitting && <span aria-hidden="true">↗</span>}
         </button>
         <p className="auth-terms-copy">By continuing, you agree to our <Link href="/terms-and-conditions">Terms</Link> and <Link href="/privacy-policy">Privacy Policy</Link>.</p>

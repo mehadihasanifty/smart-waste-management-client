@@ -97,7 +97,13 @@ export function CustomerDashboard() {
     async function loadOverview() {
       try {
         const response = await apiFetch("/api/customer/dashboard/overview", { signal: controller.signal });
-        if (!response.ok) throw new Error(response.status === 403 ? "This dashboard is only available to customer accounts." : "Your dashboard data could not be loaded.");
+        if (!response.ok) {
+          const payload = await response.json().catch(() => null) as { message?: string } | null;
+          const message = response.status === 403
+            ? "This dashboard is only available to customer accounts. Sign in with a Customer account to continue."
+            : payload?.message || "Your dashboard data could not be loaded. Please try again.";
+          throw new Error(message);
+        }
         const data = await response.json() as CustomerDashboardOverview;
         if (!controller.signal.aborted) {
           setOverview(data);

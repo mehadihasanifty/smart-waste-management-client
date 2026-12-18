@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { ArrowLeft, CalendarDays, Check, CheckCircle2, ClipboardList, Clock3, Leaf, MapPin, PackageCheck, Phone, RefreshCw, RotateCcw, Truck, UserRound } from "lucide-react";
 import { toast } from "sonner";
 import { apiFetch } from "@/lib/api-client";
+import { CustomerPaymentAction } from "@/components/dashboard/workflow/customer-payment-action";
 
 type RecyclingInfo = { actualWeightKg: number | null; recyclableWeightKg: number | null; nonRecyclableWeightKg: number | null; recyclingCenter: { name: string; city: string; address: string } | null; processingNotes: string; processingStatus: "PENDING" | "PROCESSED"; processedAt: string | null } | null;
 type RequestCategory = { categoryId: string; name: string; estimatedWeightKg: number | null; actualWeightKg: number | null; description: string; unitPricePerKg: number | null; priceCurrency: string | null; estimatedFee: number | null; finalFee: number | null; recycling: RecyclingInfo; processingStatus: "PENDING" | "PROCESSED" };
@@ -20,6 +21,9 @@ type RequestDetails = {
   approvedAt: string | null;
   scheduledAt: string | null;
   collectionStartedAt: string | null;
+  collectedAt: string | null;
+  finalFeeConfirmedAt: string | null;
+  paidAt: string | null;
   completedAt: string | null;
   cancelledAt: string | null;
   categories: RequestCategory[];
@@ -41,13 +45,16 @@ const timelineSteps = [
   { key: "approved", label: "Approved", description: "The request has been reviewed.", dateKey: "approvedAt" },
   { key: "scheduled", label: "Pickup scheduled", description: "A pickup date has been arranged.", dateKey: "scheduledAt" },
   { key: "collecting", label: "Collection in progress", description: "The Operator is handling the collection.", dateKey: "collectionStartedAt" },
-  { key: "completed", label: "Collected and processed", description: "Collection is complete; recycling details may follow.", dateKey: "completedAt" },
+  { key: "collected", label: "Waste collected", description: "Actual weights and collection notes have been recorded.", dateKey: "collectedAt" },
+  { key: "fee", label: "Final fee confirmed", description: "The final amount uses actual weights and saved category prices.", dateKey: "finalFeeConfirmedAt" },
+  { key: "paid", label: "Payment verified", description: "Payment was confirmed by the backend and gateway.", dateKey: "paidAt" },
+  { key: "completed", label: "Recycling completed", description: "All categories have been processed by the Operator.", dateKey: "completedAt" },
 ] as const;
 
 function normalizedStatus(status: string) { return status.toLowerCase().replace(/[_-]+/g, " ").trim(); }
 function statusTone(status: string) {
   const value = normalizedStatus(status);
-  if (["completed", "collected", "done"].includes(value)) return "completed";
+  if (["completed", "collected", "done", "paid"].includes(value)) return "completed";
   if (value === "awaiting payment") return "pending";
   if (["cancelled", "canceled", "rejected"].includes(value)) return "cancelled";
   if (["approved", "scheduled", "pickup scheduled", "confirmed", "assigned", "in progress", "collection started"].includes(value)) return "scheduled";
@@ -133,10 +140,13 @@ export function CustomerRequestDetail({ requestId }: { requestId: string }) {
   if (!details) return null;
 
   const status = normalizedStatus(details.status);
-  const currentStage = status === "completed" || status === "collected" || status === "awaiting payment" || status === "done" ? 4
-    : ["collection started", "collection in progress", "in progress", "picked up"].includes(status) ? 3
-      : status === "scheduled" || status === "pickup scheduled" ? 2
-        : status === "approved" || status === "assigned" || status === "confirmed" ? 1 : 0;
+  const currentStage = status === "completed" || status === "done" ? 7
+    : status === "paid" ? 6
+      : status === "awaiting payment" ? 5
+        : status === "collected" ? 4
+          : ["collection started", "collection in progress", "in progress", "picked up"].includes(status) ? 3
+            : status === "scheduled" || status === "pickup scheduled" ? 2
+              : status === "approved" || status === "assigned" || status === "confirmed" ? 1 : 0;
   const isCancelled = status === "cancelled" || status === "canceled";
   const isRejected = status === "rejected";
   const isTerminal = isCancelled || isRejected;
@@ -173,7 +183,7 @@ export function CustomerRequestDetail({ requestId }: { requestId: string }) {
 
           <section className="request-detail-card"><div className="request-section-title"><div><span>COLLECTION TEAM</span><h2>Assigned Operator</h2></div><UserRound size={19} aria-hidden="true" /></div>{details.operator ? <div className="request-operator"><strong>{details.operator.name}</strong>{details.operator.email && <a href={`mailto:${details.operator.email}`}>{details.operator.email}</a>}{details.operator.phoneNumber && <a href={`tel:${details.operator.phoneNumber}`}><Phone size={14} aria-hidden="true" />{details.operator.phoneNumber}</a>}</div> : <p className="request-detail-muted">An Operator has not been assigned yet.</p>}</section>
 
-          <section className="request-detail-card"><div className="request-section-title"><div><span>FEES & PAYMENT</span><h2>Collection charges</h2></div><span className={`request-status-badge ${statusTone(details.paymentStatus)}`}>{details.paymentStatus}</span></div><dl className="request-detail-facts"><div><dt>Estimated collection fee</dt><dd>{formatEstimate(details)}</dd></div><div><dt>Final collection fee</dt><dd>{formatFinalFee(details)}</dd></div><div><dt>Payment status</dt><dd>{details.paymentStatus}</dd></div></dl>{status === "awaiting payment" && <p className="request-detail-muted">The final fee has been confirmed from the actual collected weights and saved category prices. Payment is now due.</p>}</section>
+          <section className="request-detail-card"><div className="request-section-title"><div><span>FEES & PAYMENT</span><h2>Collection charges</h2></div><span className={`request-status-badge ${statusTone(details.paymentStatus)}`}>{details.paymentStatus}</span></div><dl className="request-detail-facts"><div><dt>Estimated collection fee</dt><dd>{formatEstimate(details)}</dd></div><div><dt>Final collection fee</dt><dd>{formatFinalFee(details)}</dd></div><div><dt>Payment status</dt><dd>{details.paymentStatus}</dd></div></dl>{status === "awaiting payment" && details.paymentStatus.toLowerCase() !== "paid" && <><p className="request-detail-muted">The final fee has been confirmed from the actual collected weights and saved category prices. Payment is now due.</p><CustomerPaymentAction requestId={details.id} disabled={details.finalCollectionFee === null} /></>}{details.paymentStatus.toLowerCase() === "paid" && <p className="workflow-payment-confirmed"><CheckCircle2 size={16} aria-hidden="true" /> Payment is confirmed. The Operator can now record recycling details.</p>}</section>
 
           <section className="request-detail-card"><div className="request-section-title"><div><span>OPERATOR UPDATE</span><h2>Collection notes</h2></div><Truck size={19} aria-hidden="true" /></div><p className="request-detail-prose">{details.collectionNotes || "No collection notes have been added yet."}</p></section>
           <section className="request-detail-card request-recycling-detail"><div className="request-section-title"><div><span>RECOVERY & REUSE</span><h2>Recycling summary</h2></div><span className={`request-status-badge ${details.processingStatus === "PROCESSED" ? "completed" : "pending"}`}>{details.processingStatus}</span></div>{details.categories.some((item) => item.recycling?.processingStatus === "PROCESSED") ? <div className="request-recycling-list">{details.categories.map((item, index) => item.recycling?.processingStatus === "PROCESSED" && <article key={`${item.categoryId || item.name}-${index}`}><header><strong>{item.name}</strong><span className="request-status-badge completed">PROCESSED</span></header><div><span>Actual collected<strong>{formatWeight(item.recycling.actualWeightKg ?? item.actualWeightKg)}</strong></span><span>Recyclable<strong>{formatWeight(item.recycling.recyclableWeightKg)}</strong></span><span>Non-recyclable<strong>{formatWeight(item.recycling.nonRecyclableWeightKg)}</strong></span></div>{item.recycling.recyclingCenter && <p><strong>Recycling center:</strong> {item.recycling.recyclingCenter.name}{item.recycling.recyclingCenter.city ? ` · ${item.recycling.recyclingCenter.city}` : ""}{item.recycling.recyclingCenter.address ? ` · ${item.recycling.recyclingCenter.address}` : ""}</p>}{item.recycling.processingNotes && <p>{item.recycling.processingNotes}</p>}</article>)}</div> : <p className="request-detail-prose">{details.recyclingSummary || "Sorting and recycling details will appear here after the Operator processes your collected waste."}</p>}</section>
