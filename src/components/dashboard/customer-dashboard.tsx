@@ -70,20 +70,22 @@ function SummaryCard({
   caption,
   icon: Icon,
   tone,
+  href,
 }: {
   label: string;
   value: string;
   caption: string;
   icon: typeof ClipboardList;
   tone: string;
+  href: string;
 }) {
   return (
-    <article className="customer-stat-card">
+    <Link className="customer-stat-card customer-stat-card-link" href={href}>
       <div className={`customer-stat-icon ${tone}`}><Icon size={19} strokeWidth={1.8} aria-hidden="true" /></div>
       <p>{label}</p>
       <strong>{value}</strong>
       <span>{caption}</span>
-    </article>
+    </Link>
   );
 }
 
@@ -157,12 +159,12 @@ export function CustomerDashboard() {
         ) : (
           <>
             <section className="customer-stat-grid" aria-label="Your collection summary" aria-busy={isLoading}>
-              <SummaryCard label="Total requests" value={isLoading ? "—" : displayNumber(stats?.totalRequests ?? 0)} caption="All your requests" icon={ClipboardList} tone="green" />
-              <SummaryCard label="Pending requests" value={isLoading ? "—" : displayNumber(stats?.pendingRequests ?? 0)} caption="Waiting for review" icon={Clock3} tone="amber" />
-              <SummaryCard label="Scheduled pickups" value={isLoading ? "—" : displayNumber(stats?.scheduledPickups ?? 0)} caption="Pickup arranged" icon={CalendarDays} tone="blue" />
-              <SummaryCard label="Completed collections" value={isLoading ? "—" : displayNumber(stats?.completedCollections ?? 0)} caption="Successfully collected" icon={CheckCircle2} tone="mint" />
-              <SummaryCard label="Total waste collected" value={isLoading ? "—" : `${displayNumber(stats?.totalWasteCollectedKg ?? 0, 2)} kg`} caption="From completed requests" icon={Scale} tone="violet" />
-              <SummaryCard label="Total amount paid" value={isLoading ? "—" : `${stats?.currency ? `${stats.currency} ` : ""}${displayNumber(stats?.totalAmountPaid ?? 0, 2)}`} caption="Payments marked as paid" icon={CircleDollarSign} tone="rose" />
+              <SummaryCard label="Total requests" value={isLoading ? "—" : displayNumber(stats?.totalRequests ?? 0)} caption="All your requests" icon={ClipboardList} tone="green" href="/dashboard/requests" />
+              <SummaryCard label="Pending requests" value={isLoading ? "—" : displayNumber(stats?.pendingRequests ?? 0)} caption="Waiting for review" icon={Clock3} tone="amber" href="/dashboard/requests?status=requested" />
+              <SummaryCard label="Scheduled pickups" value={isLoading ? "—" : displayNumber(stats?.scheduledPickups ?? 0)} caption="Pickup arranged" icon={CalendarDays} tone="blue" href="/dashboard/requests?status=scheduled" />
+              <SummaryCard label="Completed collections" value={isLoading ? "—" : displayNumber(stats?.completedCollections ?? 0)} caption="Successfully collected" icon={CheckCircle2} tone="mint" href="/dashboard/requests?status=completed" />
+              <SummaryCard label="Total waste collected" value={isLoading ? "—" : `${displayNumber(stats?.totalWasteCollectedKg ?? 0, 2)} kg`} caption="From completed requests" icon={Scale} tone="violet" href="/dashboard/requests?status=completed" />
+              <SummaryCard label="Total amount paid" value={isLoading ? "—" : `${stats?.currency ? `${stats.currency} ` : ""}${displayNumber(stats?.totalAmountPaid ?? 0, 2)}`} caption="Payments marked as paid" icon={CircleDollarSign} tone="rose" href="/dashboard/payments" />
             </section>
 
             <div className="customer-dashboard-columns">

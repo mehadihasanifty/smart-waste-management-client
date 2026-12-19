@@ -146,6 +146,8 @@
 .admin-customers-page .admin-customers-summary,
 .admin-customers-page .admin-customers-pagination { font-size: 13px; }
 .admin-customers-page .admin-customer-status { font-size: 11px; }
+.requests-page .dashboard-data-table { font-size: 13px; }
+.requests-page .dashboard-data-table td > small { font-size: 11px; font-weight: 700; }
 .dashboard-table-action { display: inline-flex; align-items: center; gap: 5px; color: #26734d; font-size: 11px; font-weight: 680; text-decoration: none; white-space: nowrap; }
 .dashboard-table-action:hover { color: #15492f; text-decoration: underline; }
 .dashboard-table-empty { padding: 28px 20px; border: 1px dashed #dce7da; border-radius: 15px; color: #77867c; background: #fff; font-size: 13px; text-align: center; }

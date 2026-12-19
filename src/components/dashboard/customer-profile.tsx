@@ -52,7 +52,7 @@ export function CustomerProfile() {
   if (isPending) return <main className="dashboard-page profile-page"><div className="dashboard-shell"><div className="requests-empty" role="status">Loading your profile…</div></div></main>;
 
   return (
-    <main className="dashboard-page profile-page">
+    <main className="dashboard-page profile-page customer-profile-page">
       <div className="dashboard-shell profile-shell">
         <Link className="request-back-link" href="/dashboard"><ArrowLeft size={15} aria-hidden="true" /> Customer dashboard</Link>
         <header className="profile-page-heading"><span className="dashboard-eyebrow"><UserRound size={15} aria-hidden="true" /> CUSTOMER ACCOUNT</span><h1>Your profile.</h1><p className="dashboard-description">Keep your contact information current for smooth collections.</p></header>

@@ -121,7 +121,7 @@ export function CustomerRequests() {
             <button type="submit">Search</button>
           </form>
           <label><SlidersHorizontal size={16} aria-hidden="true" /><span className="sr-only">Filter by status</span><select value={status} onChange={(event) => { setStatus(event.target.value); setPage(1); }}>{statusOptions.map(([value, label]) => <option value={value} key={value}>{label}</option>)}</select></label>
-          <label><CalendarDays size={16} aria-hidden="true" /><span className="sr-only">Sort by request date</span><select value={sort} onChange={(event) => { setSort(event.target.value); setPage(1); }}><option value="newest">Newest first</option><option value="oldest">Oldest first</option></select></label>
+          <label className="requests-sort-filter"><CalendarDays size={16} aria-hidden="true" /><span className="sr-only">Sort by request date</span><select value={sort} onChange={(event) => { setSort(event.target.value); setPage(1); }}><option value="newest">Newest first</option><option value="oldest">Oldest first</option></select></label>
         </section>
 
         {error && <div className="customer-dashboard-error" role="alert"><p>{error}</p><button type="button" onClick={() => setReloadKey((value) => value + 1)}>Try again</button></div>}
