@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Eye, EyeOff, LockKeyhole, Mail } from "lucide-react";
+import { Eye, EyeOff, LoaderCircle, LockKeyhole, Mail } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { AuthFrame } from "@/components/auth/auth-frame";
@@ -83,7 +83,7 @@ export default function LoginPage() {
         <div className="auth-forgot-row"><span>Keep your account secure.</span><button type="button" onClick={() => toast.message("Password recovery will be available after email delivery is configured.")}>Forgot password?</button></div>
         <button className="auth-submit-button" type="submit" disabled={isSubmitting}>
           {isSubmitting ? "Signing you in…" : "Sign in"}
-          {!isSubmitting && <span aria-hidden="true">↗</span>}
+          {isSubmitting ? <LoaderCircle className="loading-indicator" size={18} aria-hidden="true" /> : <span aria-hidden="true">↗</span>}
         </button>
       </form>
 

@@ -1,5 +1,7 @@
 "use client";
 
+import { LoadingRows } from "@/components/status/loading-rows";
+
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
@@ -118,7 +120,6 @@ export function CustomerDashboard() {
       }
     }
 
-    setIsLoading(true);
     void loadOverview();
     return () => controller.abort();
   }, [reloadKey]);
@@ -149,7 +150,7 @@ export function CustomerDashboard() {
         {error ? (
           <div className="customer-dashboard-error" role="alert">
             <p>{error}</p>
-            <button type="button" onClick={() => setReloadKey((value) => value + 1)}>
+            <button type="button" onClick={() => { setIsLoading(true); setReloadKey((value) => value + 1); }}>
               <RefreshCw size={15} aria-hidden="true" /> Try again
             </button>
           </div>
@@ -171,7 +172,7 @@ export function CustomerDashboard() {
                   <Link className="customer-view-all-link" href="/dashboard/requests">View all <ArrowRight size={14} aria-hidden="true" /></Link>
                 </div>
                 {isLoading ? (
-                  <div className="customer-requests-loading" role="status">Loading your requests…</div>
+                  <LoadingRows label="Loading your requests" />
                 ) : overview?.recentRequests.length ? (
                   <div className="customer-request-list">
                     {overview.recentRequests.map((item) => (

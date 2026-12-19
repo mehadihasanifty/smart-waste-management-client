@@ -1,5 +1,7 @@
 "use client";
 
+import { LoadingRows } from "@/components/status/loading-rows";
+
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from "react";
@@ -55,7 +57,6 @@ export function AdminWasteCategories() {
 
   useEffect(() => {
     const controller = new AbortController();
-    setLoading(true);
     void apiFetch("/api/admin/categories", { signal: controller.signal }).then(async (response) => {
       const payload = await response.json() as { categories?: WasteCategory[]; message?: string };
       if (!response.ok) throw new Error(payload.message || "Categories could not be loaded.");
@@ -66,12 +67,9 @@ export function AdminWasteCategories() {
     return () => controller.abort();
   }, [reloadKey]);
 
-  useEffect(() => {
-    if (!form.imageFile) { setPreviewUrl(""); return; }
-    const url = URL.createObjectURL(form.imageFile);
-    setPreviewUrl(url);
-    return () => URL.revokeObjectURL(url);
-  }, [form.imageFile]);
+  useEffect(() => () => {
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+  }, [previewUrl]);
 
   const visibleCategories = useMemo(() => categories.filter((category) => {
     const matchesText = `${category.name} ${category.description}`.toLowerCase().includes(query.trim().toLowerCase());
@@ -80,11 +78,12 @@ export function AdminWasteCategories() {
   }), [categories, filter, query]);
 
   function openCreate() {
-    setEditing(null); setForm(blankForm); setIsFormOpen(true); setSelected(null);
+    setEditing(null); setForm(blankForm); setPreviewUrl(""); setIsFormOpen(true); setSelected(null);
   }
 
   function openEdit(category: WasteCategory) {
     setEditing(category);
+    setPreviewUrl("");
     setForm({ name: category.name, description: category.description, pricePerKg: category.pricePerKg?.toString() ?? "", isActive: category.isActive, imageUrl: category.imageUrl ?? "", imageFile: null });
     setIsFormOpen(true); setSelected(null);
   }
@@ -103,12 +102,17 @@ export function AdminWasteCategories() {
       toast.error("The image must be 3 MB or smaller."); event.target.value = ""; return;
     }
     setForm((current) => ({ ...current, imageFile: file, imageUrl: "" }));
+    setPreviewUrl(URL.createObjectURL(file));
   }
 
   async function submitForm(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!form.name.trim() || !form.description.trim() || form.pricePerKg === "") {
       toast.error("Complete the category name, description, and price."); return;
+    }
+    const price = Number(form.pricePerKg);
+    if (!Number.isFinite(price) || price < 0 || price > 1_000_000) {
+      toast.error("Enter a price between 0 and 1,000,000 per kilogram."); return;
     }
     if (!editing && !form.imageFile && !form.imageUrl.trim()) {
       toast.error("Upload a category image or enter an image URL."); return;
@@ -130,7 +134,7 @@ export function AdminWasteCategories() {
       setCategories((current) => editing
         ? current.map((item) => item.id === payload.category?.id ? payload.category! : item)
         : [...current, payload.category!].sort((a, b) => a.name.localeCompare(b.name)));
-      setIsFormOpen(false); setEditing(null); setForm(blankForm);
+      setIsFormOpen(false); setEditing(null); setForm(blankForm); setPreviewUrl("");
       toast.success(payload.message || (editing ? "Category updated." : "Category created."));
     } catch (cause) {
       toast.error(cause instanceof Error ? cause.message : "Category could not be saved.");
@@ -189,7 +193,7 @@ export function AdminWasteCategories() {
           <span className="admin-category-count">{visibleCategories.length} {visibleCategories.length === 1 ? "category" : "categories"}</span>
         </section>
 
-        {error && <div className="request-form-error" role="alert">{error}<button type="button" onClick={() => setReloadKey((value) => value + 1)}><RefreshCw size={14} aria-hidden="true" /> Try again</button></div>}
+        {error && <div className="request-form-error" role="alert">{error}<button type="button" onClick={() => { setLoading(true); setReloadKey((value) => value + 1); }}><RefreshCw size={14} aria-hidden="true" /> Try again</button></div>}
 
         {isFormOpen && <section className="operator-workflow-card admin-category-form-card" aria-labelledby="admin-category-form-title">
           <header className="operator-workflow-card-heading"><div><span>{editing ? "EDIT CATEGORY" : "NEW COLLECTION MATERIAL"}</span><h2 id="admin-category-form-title">{editing ? "Update category details" : "Create a waste category"}</h2></div><button className="admin-category-icon-button" type="button" aria-label="Close category form" onClick={() => { setIsFormOpen(false); setEditing(null); }}><X size={18} aria-hidden="true" /></button></header>
@@ -201,15 +205,15 @@ export function AdminWasteCategories() {
               <span className="admin-category-label">Category image</span>
               <label className="admin-category-upload"><input type="file" accept="image/jpeg,image/png,image/webp" onChange={handleImageChange} /><span>{form.imageFile ? <Check size={17} aria-hidden="true" /> : <ImagePlus size={18} aria-hidden="true" />}</span><strong>{form.imageFile?.name || "Choose an image from this device"}</strong><small>JPEG, PNG or WebP · up to 3 MB {editing ? "· leave empty to keep current image" : ""}</small></label>
               <div className="admin-category-image-or"><span />or use an image URL<span /></div>
-              <input className="admin-category-url-input" type="url" value={form.imageUrl} onChange={(event) => { updateField("imageUrl", event.target.value); if (event.target.value) updateField("imageFile", null); }} placeholder="https://example.com/category.jpg" aria-label="Category image URL" />
+              <input className="admin-category-url-input" type="url" value={form.imageUrl} onChange={(event) => { updateField("imageUrl", event.target.value); if (event.target.value) { updateField("imageFile", null); setPreviewUrl(""); } }} placeholder="https://example.com/category.jpg" aria-label="Category image URL" />
               {(previewUrl || (editing?.imageUrl && !form.imageFile)) && <div className="admin-category-preview"><Image src={previewUrl || editing?.imageUrl || ""} alt="Category preview" fill unoptimized sizes="220px" /><span>Image preview</span></div>}
             </div>
             <label className="admin-category-status-toggle"><span><strong>Available for new requests</strong><small>Inactive categories are hidden from Customer pickup forms.</small></span><input type="checkbox" checked={form.isActive} onChange={(event) => updateField("isActive", event.target.checked)} /><i aria-hidden="true" /></label>
-            <footer className="admin-category-form-footer"><button className="admin-category-cancel" type="button" disabled={saving} onClick={() => { setIsFormOpen(false); setEditing(null); }}>Cancel</button><button className="operator-submit-button" type="submit" disabled={saving}>{saving ? <LoaderCircle className="admin-category-spinner" size={16} aria-hidden="true" /> : <Check size={16} aria-hidden="true" />}{saving ? "Saving…" : editing ? "Save changes" : "Create category"}</button></footer>
+            <footer className="admin-category-form-footer"><button className="admin-category-cancel" type="button" disabled={saving} onClick={() => { setIsFormOpen(false); setEditing(null); }}>Cancel</button><button className="operator-submit-button" type="submit" disabled={saving}>{saving ? <LoaderCircle className="admin-category-spinner" size={16} aria-hidden="true" /> : <Check size={16} aria-hidden="true" />}{saving ? form.imageFile ? "Uploading image…" : "Saving…" : editing ? "Save changes" : "Create category"}</button></footer>
           </form>
         </section>}
 
-        {loading ? <div className="requests-empty" role="status"><span className="request-spinner" />Loading waste categories…</div> : visibleCategories.length ? <section className="admin-category-grid" aria-label="Waste categories">
+        {loading ? <LoadingRows label="Loading waste categories" /> : visibleCategories.length ? <section className="admin-category-grid" aria-label="Waste categories">
           {visibleCategories.map((category) => <article className="admin-category-card" key={category.id}>
             <div className="admin-category-card-image">{category.imageUrl ? <Image src={category.imageUrl} alt={category.name} fill unoptimized sizes="(max-width: 600px) 100vw, (max-width: 900px) 50vw, 340px" /> : <span><ImagePlus size={27} aria-hidden="true" /></span>}<span className={`admin-category-badge ${category.isActive ? "active" : "inactive"}`}><i />{category.isActive ? "Active" : "Inactive"}</span></div>
             <div className="admin-category-card-body"><div className="admin-category-card-title"><div><span>CATEGORY · {category.slug}</span><h2>{category.name}</h2></div><strong>{formatPrice(category)}</strong></div><p>{category.description || "No category description has been added yet."}</p>

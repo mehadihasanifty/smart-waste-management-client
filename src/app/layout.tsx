@@ -3,6 +3,7 @@ import { Google_Sans } from "next/font/google";
 import { Toaster } from "sonner";
 import { SiteNavbar } from "@/components/navbar";
 import "./globals.css";
+import "./additional.css";
 
 const googleSans = Google_Sans({
   variable: "--font-google-sans",

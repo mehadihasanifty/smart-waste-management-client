@@ -1,5 +1,7 @@
 "use client";
 
+import { LoadingRows } from "@/components/status/loading-rows";
+
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, CircleDollarSign, CreditCard, ReceiptText, RefreshCw } from "lucide-react";
@@ -74,7 +76,7 @@ export function CustomerPaymentHistory() {
 
         {error && <div className="customer-dashboard-error" role="alert"><p>{error}</p><button type="button" onClick={() => setReloadKey((value) => value + 1)}><RefreshCw size={15} aria-hidden="true" /> Try again</button></div>}
         <section className="payment-history-list" aria-label="Your payment records" aria-busy={isLoading}>
-          {isLoading ? <div className="requests-empty" role="status"><span className="request-spinner" />Loading your payments…</div>
+          {isLoading ? <LoadingRows label="Loading your payments" />
             : payments.length ? payments.map((payment) => {
               const expanded = expandedId === payment.id;
               return <article className="payment-record-card" key={payment.id}>

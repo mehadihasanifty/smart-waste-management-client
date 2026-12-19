@@ -1,0 +1,44 @@
+.page {
+  display: grid;
+  place-items: center;
+  min-height: 55vh;
+  padding: 48px 16px;
+  color: #193c2d;
+}
+.card {
+  width: min(100%, 570px);
+  padding: clamp(24px, 5vw, 48px);
+  border: 1px solid #d5e3d6;
+  border-radius: 24px;
+  background: #f7faf5;
+  box-shadow: 0 14px 42px #193c2d12;
+}
+.icon {
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  margin-bottom: 18px;
+  border-radius: 15px;
+  background: #deeddf;
+  color: #286246;
+}
+.code { font-size: 12px; font-weight: 700; letter-spacing: .12em; color: #447158; }
+.card h1 { margin: 8px 0; font-size: clamp(30px, 5vw, 44px); line-height: 1.15; }
+.card p { color: #52695b; line-height: 1.6; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+.actions a, .actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #c3d6c6;
+  border-radius: 24px;
+  padding: 10px 16px;
+  background: white;
+  color: #245b40;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+}
+.actions a:focus-visible, .actions button:focus-visible { outline: 2px solid #39724f; outline-offset: 3px; }

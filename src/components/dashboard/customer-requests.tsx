@@ -1,5 +1,7 @@
 "use client";
 
+import { LoadingRows } from "@/components/status/loading-rows";
+
 import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, CalendarDays, ClipboardList, Search, SlidersHorizontal } from "lucide-react";
@@ -115,7 +117,7 @@ export function CustomerRequests() {
 
         {error && <div className="customer-dashboard-error" role="alert"><p>{error}</p><button type="button" onClick={() => setReloadKey((value) => value + 1)}>Try again</button></div>}
         <section className="requests-results" aria-label="Your requests" aria-busy={isLoading}>
-          {isLoading ? <div className="requests-empty"><span className="request-spinner" />Loading your collection requests…</div>
+          {isLoading ? <LoadingRows label="Loading your collection requests" />
             : requests.length ? requests.map((item) => (
               <article className="request-list-card" key={item.id}>
                 <div className="request-list-card-top"><div><span className="request-list-label">REQUEST NUMBER</span><strong>{item.requestNumber}</strong></div><span className={`request-status-badge ${statusTone(item.status)}`}>{item.status}</span></div>

@@ -5,7 +5,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Eye, EyeOff, ImagePlus, LockKeyhole, Mail, Phone, ShieldCheck, UserRound, Users } from "lucide-react";
+import { Eye, EyeOff, ImagePlus, LoaderCircle, LockKeyhole, Mail, Phone, ShieldCheck, UserRound, Users } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { AuthFrame } from "@/components/auth/auth-frame";
@@ -149,7 +149,7 @@ export default function RegisterPage() {
 
         <button className="auth-submit-button" type="submit" disabled={isSubmitting}>
           {isSubmitting ? `Creating your ${selectedRole} account…` : `Create ${selectedRole} account`}
-          {!isSubmitting && <span aria-hidden="true">↗</span>}
+          {isSubmitting ? <LoaderCircle className="loading-indicator" size={18} aria-hidden="true" /> : <span aria-hidden="true">↗</span>}
         </button>
         <p className="auth-terms-copy">By continuing, you agree to our <Link href="/terms-and-conditions">Terms</Link> and <Link href="/privacy-policy">Privacy Policy</Link>.</p>
       </form>

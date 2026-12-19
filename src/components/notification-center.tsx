@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Bell, CheckCheck } from "lucide-react";
 import { apiFetch } from "@/lib/api-client";
@@ -20,24 +20,27 @@ export function NotificationCenter() {
   const [items, setItems] = useState<Notice[]>([]);
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(true);
-
-  const load = useCallback(async () => {
-    try {
-      const response = await apiFetch("/api/notifications");
-      const payload = await response.json();
-      if (response.ok) setItems(Array.isArray(payload.notifications) ? payload.notifications : []);
-    } catch {
-      // Keep the navbar usable when notifications are temporarily unavailable.
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const [loadError, setLoadError] = useState("");
+  const [refreshKey, setRefreshKey] = useState(0);
 
   useEffect(() => {
-    void load();
-    const timer = window.setInterval(() => void load(), 45_000);
-    return () => window.clearInterval(timer);
-  }, [load]);
+    const controller = new AbortController();
+    void apiFetch("/api/notifications", { signal: controller.signal })
+      .then(async (response) => {
+        const payload = await response.json();
+        if (!response.ok) throw new Error("Notifications unavailable");
+        if (!controller.signal.aborted) {
+          setItems(Array.isArray(payload.notifications) ? payload.notifications : []);
+          setLoadError("");
+        }
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setLoadError("Notifications could not be loaded. Please try again.");
+      })
+      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
+    const timer = window.setTimeout(() => setRefreshKey((value) => value + 1), 45_000);
+    return () => { controller.abort(); window.clearTimeout(timer); };
+  }, [refreshKey]);
 
   async function openNotice(item: Notice) {
     if (!item.isRead) {
@@ -64,7 +67,12 @@ export function NotificationCenter() {
         <section className="notification-panel" aria-label="Notifications">
           <header><div><strong>Notifications</strong><span>{unread ? `${unread} unread` : "You're all caught up"}</span></div><CheckCheck size={18} aria-hidden="true" /></header>
           <div className="notification-list">
-            {loading ? <p className="notification-empty">Loading notifications…</p> : items.length === 0 ? <p className="notification-empty">Updates about your collection requests will appear here.</p> : items.map((item) => (
+            {loading ? <p className="notification-empty" role="status">Loading notifications…</p> : loadError ? (
+              <div className="notification-empty" role="alert">
+                <p>{loadError}</p>
+                <button type="button" onClick={() => { setLoading(true); setRefreshKey((value) => value + 1); }}>Try again</button>
+              </div>
+            ) : items.length === 0 ? <p className="notification-empty">Updates about your collection requests will appear here.</p> : items.map((item) => (
               <button key={item.id} className={`notification-item${item.isRead ? " is-read" : ""}`} onClick={() => void openNotice(item)}>
                 <span className="notification-unread-dot" />
                 <span><strong>{item.title}</strong><small>{item.message}</small><small className="notification-date">{item.requestNumber ? `${item.requestNumber} · ` : ""}{item.createdAt ? new Date(item.createdAt).toLocaleString() : ""}</small></span>

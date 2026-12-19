@@ -123,7 +123,7 @@ export function SiteNavbar() {
               <span className="auth-loading" aria-label="Checking sign-in status" />
             ) : user ? (
               <>
-                {role !== "ADMIN" && <NotificationCenter />}
+                <NotificationCenter />
                 <Link className="dashboard-link" href={dashboardHref}>
                   Dashboard <ArrowUpRight size={15} aria-hidden="true" />
                 </Link>

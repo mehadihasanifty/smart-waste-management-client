@@ -1,0 +1,88 @@
+.loading-indicator {
+  animation: loading-indicator-spin .8s linear infinite;
+}
+@keyframes loading-indicator-spin {
+  to { transform: rotate(360deg); }
+}
+
+.dashboard-shell,
+.operator-workflow-shell,
+.customer-dashboard-columns > *,
+.operator-chart-grid > *,
+.customer-stat-grid > *,
+.operator-stat-grid > *,
+.admin-category-grid > *,
+.request-category-grid > *,
+.auth-card > * {
+  min-width: 0;
+}
+.operator-chart-frame,
+.operator-pie-frame {
+  min-width: 0;
+}
+.operator-chart-loading::before {
+  content: "";
+  width: 20px;
+  height: 20px;
+  border: 2px solid #c8dccb;
+  border-top-color: #39724f;
+  border-radius: 50%;
+  animation: loading-indicator-spin .8s linear infinite;
+}
+.operator-chart-loading { align-content: center; gap: 8px; }
+.notification-empty button {
+  margin-top: 8px;
+  border: 1px solid #cbdccb;
+  border-radius: 20px;
+  padding: 7px 12px;
+  background: #fff;
+  color: #285e43;
+  cursor: pointer;
+}
+
+@media (min-width: 801px) and (max-width: 1100px) {
+  .desktop-nav-links, .navbar-actions { display: none; }
+  .mobile-menu-button {
+    width: 41px;
+    height: 41px;
+    display: grid;
+    place-items: center;
+    border: 1px solid #e1e9df;
+    border-radius: 9px;
+    background: #fff;
+    color: var(--green-900);
+    cursor: pointer;
+  }
+  .mobile-navigation {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    left: 0;
+    display: block;
+    padding: 9px 23px 21px;
+    border: 1px solid #e5ebe3;
+    border-radius: 17px;
+    background: #fffffd;
+    box-shadow: 0 20px 42px #1e382621;
+  }
+  .mobile-link-list { display: grid; }
+  .mobile-nav-link {
+    min-height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #edf0eb;
+  }
+  .mobile-auth-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 13px; padding-top: 18px; }
+  .mobile-user-label { width: 100%; }
+}
+@media (max-width: 600px) {
+  .requests-toolbar > label { min-width: 0; }
+  .requests-toolbar select { max-width: 100%; }
+  .operator-dashboard-actions, .customer-dashboard-actions { flex-wrap: wrap; }
+  .admin-category-form-footer, .workflow-payment-action { flex-wrap: wrap; }
+  .notification-panel { max-width: calc(100vw - 28px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loading-indicator, .operator-chart-loading::before { animation: none; }
+}
