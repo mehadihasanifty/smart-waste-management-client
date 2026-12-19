@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { apiFetch } from "@/lib/api-client";
 import { useLocalList } from "@/lib/use-local-list";
 import { CollectionPaginationControls, NameSort } from "@/components/dashboard/collection-list-controls";
+import { useConfirmAction } from "@/components/confirm-action";
 
 type ServiceArea = { id: string; name: string; city: string; description: string; isActive: boolean; createdAt: string | null; updatedAt: string | null };
 type AreaForm = { name: string; city: string; description: string; isActive: boolean };
@@ -20,6 +21,7 @@ function dateText(value: string | null) {
 }
 
 export function AdminServiceAreas() {
+  const confirmAction = useConfirmAction();
   const [areas, setAreas] = useState<ServiceArea[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -96,7 +98,7 @@ export function AdminServiceAreas() {
   }
 
   async function removeArea(area: ServiceArea) {
-    if (!window.confirm(`Delete “${area.name}, ${area.city}”? Areas linked to existing requests will be deactivated instead.`)) return;
+    if (!await confirmAction({ title: `Remove ${area.name}, ${area.city}?`, description: "Areas linked to existing requests will be deactivated instead of deleted.", confirmLabel: "Remove area" })) return;
     setBusyId(area.id);
     try {
       const response = await apiFetch(`/api/admin/areas/${encodeURIComponent(area.id)}`, { method: "DELETE" });

@@ -6,6 +6,9 @@ import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, CalendarDays, ClipboardList, Search, SlidersHorizontal } from "lucide-react";
 import { apiFetch } from "@/lib/api-client";
+import { DataTable } from "@/components/dashboard/data-table";
+import { CollectionPaginationControls } from "@/components/dashboard/collection-list-controls";
+import type { CollectionPagination } from "@/lib/use-collection-list";
 
 type RequestRow = {
   id: string;
@@ -66,6 +69,8 @@ export function CustomerRequests() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(12);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -93,7 +98,11 @@ export function CustomerRequests() {
   function submitSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setSearch(searchInput.trim());
+    setPage(1);
   }
+
+  const pagination: CollectionPagination = { page: Math.min(page, Math.max(1, Math.ceil(requests.length / limit))), limit, total: requests.length, totalPages: Math.max(1, Math.ceil(requests.length / limit)) };
+  const visibleRequests = requests.slice((pagination.page - 1) * limit, pagination.page * limit);
 
   return (
     <main className="dashboard-page requests-page">
@@ -111,21 +120,23 @@ export function CustomerRequests() {
             <input aria-label="Search by request number" placeholder="Search request number" value={searchInput} onChange={(event) => setSearchInput(event.target.value)} />
             <button type="submit">Search</button>
           </form>
-          <label><SlidersHorizontal size={16} aria-hidden="true" /><span className="sr-only">Filter by status</span><select value={status} onChange={(event) => setStatus(event.target.value)}>{statusOptions.map(([value, label]) => <option value={value} key={value}>{label}</option>)}</select></label>
-          <label><CalendarDays size={16} aria-hidden="true" /><span className="sr-only">Sort by request date</span><select value={sort} onChange={(event) => setSort(event.target.value)}><option value="newest">Newest first</option><option value="oldest">Oldest first</option></select></label>
+          <label><SlidersHorizontal size={16} aria-hidden="true" /><span className="sr-only">Filter by status</span><select value={status} onChange={(event) => { setStatus(event.target.value); setPage(1); }}>{statusOptions.map(([value, label]) => <option value={value} key={value}>{label}</option>)}</select></label>
+          <label><CalendarDays size={16} aria-hidden="true" /><span className="sr-only">Sort by request date</span><select value={sort} onChange={(event) => { setSort(event.target.value); setPage(1); }}><option value="newest">Newest first</option><option value="oldest">Oldest first</option></select></label>
         </section>
 
         {error && <div className="customer-dashboard-error" role="alert"><p>{error}</p><button type="button" onClick={() => setReloadKey((value) => value + 1)}>Try again</button></div>}
         <section className="requests-results" aria-label="Your requests" aria-busy={isLoading}>
           {isLoading ? <LoadingRows label="Loading your collection requests" />
-            : requests.length ? requests.map((item) => (
-              <article className="request-list-card" key={item.id}>
-                <div className="request-list-card-top"><div><span className="request-list-label">REQUEST NUMBER</span><strong>{item.requestNumber}</strong></div><span className={`request-status-badge ${statusTone(item.status)}`}>{item.status}</span></div>
-                <div className="request-list-card-info"><div><span>Waste categories</span><strong>{item.categoryNames.length ? item.categoryNames.join(", ") : "Collection request"}</strong></div><div><span>Submitted</span><strong>{displayDate(item.createdAt)}</strong></div><div><span>Pickup date</span><strong>{displayDate(item.pickupDate)}</strong></div><div><span>Estimated fee</span><strong>{displayFee(item)}</strong></div></div>
-                <Link href={`/dashboard/requests/${encodeURIComponent(item.id)}`} className="request-view-link">View request details <ArrowRight size={16} aria-hidden="true" /></Link>
-              </article>
-            )) : <div className="requests-empty"><span><ClipboardList size={24} aria-hidden="true" /></span><strong>No matching collection requests</strong><p>{search || status !== "ALL" ? "Try a different request number or status filter." : "Your submitted requests will appear here."}</p>{!search && status === "ALL" && <Link className="customer-new-request-link" href="/dashboard/request-pickup">Request a pickup <ArrowRight size={16} aria-hidden="true" /></Link>}</div>}
+            : <DataTable label="Your collection requests" emptyMessage={requests.length ? "No requests on this page." : "Your submitted requests will appear here."} rows={visibleRequests} columns={[
+              { key: "request", label: "Request", render: (item) => <><strong>{item.requestNumber}</strong><small>Submitted {displayDate(item.createdAt)}</small></> },
+              { key: "categories", label: "Waste categories", render: (item) => item.categoryNames.join(", ") || "Collection request" },
+              { key: "pickup", label: "Pickup date", render: (item) => displayDate(item.pickupDate) },
+              { key: "status", label: "Status", render: (item) => <span className={`request-status-badge ${statusTone(item.status)}`}>{item.status}</span> },
+              { key: "fee", label: "Collection fee", render: (item) => <strong>{displayFee(item)}</strong> },
+              { key: "action", label: "Details", render: (item) => <Link className="dashboard-table-action" href={`/dashboard/requests/${encodeURIComponent(item.id)}`}>View <ArrowRight size={14} aria-hidden="true" /></Link> },
+            ]} />}
         </section>
+        {!isLoading && !error && requests.length > 0 && <CollectionPaginationControls pagination={pagination} onPage={setPage} onLimit={(value) => { setLimit(value); setPage(1); }} />}
       </div>
     </main>
   );

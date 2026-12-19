@@ -4,9 +4,11 @@ import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { useCollectionList } from "@/lib/use-collection-list";
 import { CollectionPaginationControls, CollectionSort } from "@/components/dashboard/collection-list-controls";
-import { ArrowLeft, ArrowRight, CalendarDays, Check, ClipboardList, Clock3, CreditCard, Leaf, LoaderCircle, MapPin, RefreshCw, Search, Truck, UserRound, XCircle } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, ClipboardList, Clock3, CreditCard, LoaderCircle, MapPin, RefreshCw, Search, Truck, UserRound, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { apiFetch } from "@/lib/api-client";
+import { useConfirmAction } from "@/components/confirm-action";
+import { DataTable } from "@/components/dashboard/data-table";
 
 type AdminRequestRow = {
   id: string; requestNumber: string; status: string; paymentStatus: string; processingStatus: string;
@@ -44,14 +46,15 @@ export function AdminCollectionRequests() {
         </section>
 
         {error && <div className="request-form-error" role="alert">{error}<button type="button" onClick={() => list.retry()}><RefreshCw size={14} aria-hidden="true" /> Try again</button></div>}
-        {loading ? <div className="requests-empty" role="status"><span className="request-spinner" />Loading all collection requests…</div> : visibleRequests.length ? <section className="admin-managed-request-list" aria-label="All collection requests">
-          {visibleRequests.map((item) => <article className="admin-managed-request-card" key={item.id}>
-            <header><div><span>REQUEST · {dateLabel(item.updatedAt)}</span><h2>{item.requestNumber}</h2></div><div className="admin-managed-request-badges"><span className={`admin-request-badge ${statusClass(item.status)}`}>{item.status.replace(/[_-]+/g, " ")}</span><span className={`admin-request-badge payment-${statusClass(item.paymentStatus)}`}>{item.paymentStatus.replace(/[_-]+/g, " ")}</span></div></header>
-            <div className="admin-managed-request-summary"><div><small>CUSTOMER</small><strong><UserRound size={14} aria-hidden="true" />{item.customerName}</strong>{item.customerEmail && <span>{item.customerEmail}</span>}</div><div><small>PICKUP</small><strong><MapPin size={14} aria-hidden="true" />{item.pickupArea || item.pickupAddress || "Address not set"}</strong><span>{item.pickupAddress || "Full pickup address not provided"}</span></div><div><small>COLLECTION</small><strong><Leaf size={14} aria-hidden="true" />{item.categories.length ? item.categories.join(", ") : "No categories"}</strong><span><CalendarDays size={13} aria-hidden="true" /> {dateLabel(item.preferredDate)}</span></div></div>
-            {item.rejectionReason && <p className="admin-request-rejection-note"><XCircle size={14} aria-hidden="true" /> Rejection reason: {item.rejectionReason}</p>}
-            <footer><span><CreditCard size={14} aria-hidden="true" /> Estimated {amount(item.estimatedFee)}{item.finalFee !== null ? ` · Final ${amount(item.finalFee)}` : ""}</span><Link href={`/admin/requests/${encodeURIComponent(item.id)}`}>Review details <ArrowRight size={15} aria-hidden="true" /></Link></footer>
-          </article>)}
-        </section> : <section className="operator-recycling-empty admin-request-empty"><span><ClipboardList size={23} aria-hidden="true" /></span><h2>{requests.length ? "No requests match these filters" : "No collection requests yet"}</h2><p>{requests.length ? "Try a different request search or status filter." : "New Customer collection requests will appear here for review."}</p></section>}
+        {loading ? <div className="requests-empty" role="status"><span className="request-spinner" />Loading all collection requests…</div> : <DataTable label="All collection requests" emptyMessage={requests.length ? "No requests match these filters." : "New Customer collection requests will appear here for review."} rows={visibleRequests} columns={[
+          { key: "request", label: "Request", render: (item) => <><strong>{item.requestNumber}</strong><small>{dateLabel(item.updatedAt)}</small></> },
+          { key: "customer", label: "Customer", render: (item) => <><strong>{item.customerName}</strong><small>{item.customerEmail || "Email not provided"}</small></> },
+          { key: "pickup", label: "Pickup", render: (item) => <><strong>{item.pickupArea || item.pickupAddress || "Address not set"}</strong><small>{dateLabel(item.preferredDate)}</small></> },
+          { key: "status", label: "Request status", render: (item) => <span className={`admin-request-badge ${statusClass(item.status)}`}>{item.status.replace(/[_-]+/g, " ")}</span> },
+          { key: "payment", label: "Payment", render: (item) => <span className={`admin-request-badge payment-${statusClass(item.paymentStatus)}`}>{item.paymentStatus.replace(/[_-]+/g, " ")}</span> },
+          { key: "fee", label: "Fee", render: (item) => <><strong>{amount(item.finalFee ?? item.estimatedFee)}</strong><small>{item.categories.join(", ") || "No categories"}</small></> },
+          { key: "action", label: "Action", render: (item) => <Link className="dashboard-table-action" href={`/admin/requests/${encodeURIComponent(item.id)}`}>Review <ArrowRight size={14} aria-hidden="true" /></Link> },
+        ]} />}
         {!loading && !error && <CollectionPaginationControls pagination={pagination} onPage={list.changePage} onLimit={list.changeLimit} />}
       </div>
     </main>
@@ -79,6 +82,7 @@ function hasCollectionStarted(request: AdminRequestDetails) {
 }
 
 export function AdminRequestDetailsPage({ requestId }: { requestId: string }) {
+  const confirmAction = useConfirmAction();
   const [record, setRecord] = useState<AdminRequestDetails | null>(null);
   const [operators, setOperators] = useState<AdminOperatorOption[]>([]);
   const [selectedOperatorId, setSelectedOperatorId] = useState("");
@@ -118,7 +122,7 @@ export function AdminRequestDetailsPage({ requestId }: { requestId: string }) {
 
   async function runAction(action: "approve" | "assign" | "reject" | "cancel", event?: FormEvent<HTMLFormElement>) {
     event?.preventDefault();
-    if (action === "cancel" && !window.confirm("Cancel this collection request before collection starts?")) return;
+    if (action === "cancel" && !await confirmAction({ title: "Cancel this request?", description: "This request will be cancelled before collection starts. You cannot undo this action.", confirmLabel: "Cancel request" })) return;
     if (action !== "reject" && action !== "cancel" && !selectedOperatorId) { toast.error("Select an active Operator first."); return; }
     if (action === "reject" && rejectionReason.trim().length < 5) { toast.error("Enter a rejection reason with at least 5 characters."); return; }
     setBusy(true);

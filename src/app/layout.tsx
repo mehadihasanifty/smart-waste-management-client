@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Google_Sans } from "next/font/google";
 import { Toaster } from "sonner";
 import { SiteNavbar } from "@/components/navbar";
+import { ConfirmActionProvider } from "@/components/confirm-action";
 import "./globals.css";
 import "./additional.css";
 
@@ -25,8 +26,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col">
         <a className="skip-link" href="#home">Skip to content</a>
-        <SiteNavbar />
-        {children}
+        <ConfirmActionProvider>
+          <SiteNavbar />
+          {children}
+        </ConfirmActionProvider>
         <Toaster position="top-right" richColors closeButton />
       </body>
     </html>

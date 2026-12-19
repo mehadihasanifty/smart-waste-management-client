@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { apiFetch } from "@/lib/api-client";
 import { useLocalList } from "@/lib/use-local-list";
 import { CollectionPaginationControls, NameSort } from "@/components/dashboard/collection-list-controls";
+import { useConfirmAction } from "@/components/confirm-action";
 
 type OperatorStats = { totalAssignedRequests: number; newAssignedRequests: number; scheduledPickups: number; collectedRequests: number; completedRequests: number; totalCollectedWasteKg: number; totalRecycledWasteKg: number };
 type Operator = { id: string; name: string; email: string; phoneNumber: string; image: string | null; isActive: boolean; createdAt: string | null; updatedAt: string | null; stats?: OperatorStats };
@@ -26,6 +27,7 @@ function shortDate(value: string | null) {
 function initials(name: string) { return name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]?.toUpperCase() ?? "").join("") || "OP"; }
 
 export function AdminOperators() {
+  const confirmAction = useConfirmAction();
   const [operators, setOperators] = useState<Operator[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -126,7 +128,7 @@ export function AdminOperators() {
   }
 
   async function removeOperator(operator: Operator) {
-    if (!window.confirm(`Delete ${operator.name}? Operators with collection records will be deactivated instead.`)) return;
+    if (!await confirmAction({ title: `Remove ${operator.name}?`, description: "Operators with existing collection records will be deactivated instead of deleted.", confirmLabel: "Remove operator" })) return;
     setBusyId(operator.id);
     try {
       const response = await apiFetch(`/api/admin/operators/${encodeURIComponent(operator.id)}`, { method: "DELETE" });

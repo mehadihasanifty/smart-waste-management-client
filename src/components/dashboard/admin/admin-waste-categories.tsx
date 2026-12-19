@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { apiFetch } from "@/lib/api-client";
+import { useConfirmAction } from "@/components/confirm-action";
 
 type WasteCategory = {
   id: string;
@@ -43,6 +44,7 @@ function dateLabel(value: string | null) {
 }
 
 export function AdminWasteCategories() {
+  const confirmAction = useConfirmAction();
   const [categories, setCategories] = useState<WasteCategory[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -145,7 +147,7 @@ export function AdminWasteCategories() {
   }
 
   async function removeCategory(category: WasteCategory) {
-    const confirmed = window.confirm(`Remove “${category.name}”? Categories used by collection requests will be deactivated instead of deleted.`);
+    const confirmed = await confirmAction({ title: `Remove ${category.name}?`, description: "Categories already used by collection requests will be deactivated instead of deleted.", confirmLabel: "Remove category" });
     if (!confirmed) return;
     setBusyId(category.id);
     try {
