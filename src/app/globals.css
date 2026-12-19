@@ -310,8 +310,8 @@ button { font: inherit; }
 .waste-category-actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 11px; margin-top: 17px; }
 .waste-details-button,.waste-request-link { display: inline-flex; align-items: center; gap: 7px; padding: 0; border: 0; color: #39724b; background: transparent; font: inherit; font-size: 12px; font-weight: 700; text-decoration: none; cursor: pointer; transition: gap .18s; }
 .waste-details-button:hover,.waste-request-link:hover { gap: 10px; }
-.waste-category-dialog { position: fixed; z-index: 1000; inset: 0; width: 100%; max-width: none; height: 100%; max-height: none; display: grid; place-items: center; margin: 0; padding: 24px; border: 0; color: inherit; background: rgb(16 37 25 / 70%); backdrop-filter: blur(7px); }
-.waste-dialog-card { position: relative; width: min(900px, 100%); max-height: min(690px, 100%); display: grid; grid-template-columns: .88fr 1.12fr; overflow: auto; border: 1px solid #e1e9dc; border-radius: 23px; background: #fff; box-shadow: 0 30px 90px rgb(0 0 0 / 25%); }
+.waste-category-dialog { position: fixed; z-index: 10000; inset: 0; width: 100%; max-width: none; height: 100vh; height: 100dvh; max-height: none; display: grid; place-items: center; overflow-y: auto; overscroll-behavior: contain; margin: 0; padding: 24px; border: 0; color: inherit; background: rgb(16 37 25 / 70%); backdrop-filter: blur(7px); }
+.waste-dialog-card { position: relative; width: min(900px, 100%); max-height: calc(100dvh - 48px); display: grid; grid-template-columns: .88fr 1.12fr; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; border: 1px solid #e1e9dc; border-radius: 23px; background: #fff; box-shadow: 0 30px 90px rgb(0 0 0 / 25%); }
 .waste-dialog-image { position: relative; min-height: 420px; overflow: hidden; background: #e9f1e3; }
 .waste-dialog-image .waste-category-image-placeholder { position: absolute; }
 .waste-dialog-content { padding: 38px 36px 32px; }
@@ -538,6 +538,23 @@ button { font: inherit; }
 .payments-heading,.profile-page-heading { margin-bottom: 24px; }
 .payments-heading h1,.profile-page-heading h1 { margin: 12px 0 8px; color: #204633; font-family: var(--font-heading), sans-serif; font-size: clamp(38px, 5vw, 53px); font-weight: 550; line-height: 1.04; letter-spacing: -.06em; }
 .payment-history-list { display: grid; gap: 12px; }
+.payment-due-section { display: grid; gap: 14px; margin: 0 0 22px; padding: 20px; border: 1px solid #dce9d8; border-radius: 17px; background: linear-gradient(135deg, #f4f9ef, #fff 70%); }
+.payment-due-section > header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.payment-due-section > header > div > span { color: #638466; font-size: 10px; font-weight: 750; letter-spacing: .11em; }
+.payment-due-section h2 { margin: 5px 0; color: #294b37; font-size: 21px; }
+.payment-due-section > header p { margin: 0; color: #77867a; font-size: 13px; line-height: 1.55; }
+.payment-due-count { flex: 0 0 auto; padding: 7px 11px; border: 1px solid #dce8d8; border-radius: 999px; color: #47714d; background: #fff; font-size: 11px; font-weight: 700; }
+.payment-due-list { display: grid; gap: 11px; }
+.payment-due-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 16px; padding: 15px; border: 1px solid #e1e9dd; border-radius: 13px; background: #fff; }
+.payment-due-card > div:first-child { min-width: 0; display: grid; justify-items: start; gap: 4px; }
+.payment-due-card > div:first-child > span { color: #929d93; font-size: 9px; font-weight: 700; letter-spacing: .07em; }
+.payment-due-card > div:first-child > a { overflow-wrap: anywhere; color: #31503b; font-size: 14px; font-weight: 700; }
+.payment-due-card > div:first-child > small { color: #7b897e; font-size: 11px; }
+.payment-due-card > strong { color: #2f6042; font-size: 17px; white-space: nowrap; }
+.payment-due-card .workflow-payment-action { grid-column: 1 / -1; margin-top: 2px; }
+.payment-how-it-works { display: grid; justify-items: start; gap: 7px; margin: 2px 0 16px; padding: 13px 16px; border: 1px solid #e3ebe0; border-radius: 12px; color: #536b58; background: #fbfdf9; text-align: left; }
+.payment-how-it-works > strong { color: #365c40; font-size: 13px; }
+.payment-how-it-works ol { display: grid; gap: 5px; margin: 0; padding-left: 20px; font-size: 12px; line-height: 1.5; }
 .payment-record-card { overflow: hidden; padding: 18px 20px 0; border: 1px solid #e2e9df; border-radius: 15px; background: #fff; box-shadow: 0 7px 22px rgb(36 69 43 / 4%); }
 .payment-record-top { display: grid; grid-template-columns: 42px minmax(0, 1.4fr) minmax(110px, .7fr) auto; align-items: center; gap: 13px; padding-bottom: 15px; border-bottom: 1px solid #edf0eb; }
 .payment-record-symbol { width: 39px; height: 39px; display: grid; place-items: center; border-radius: 12px; color: #4e7854; background: #edf4e9; }
@@ -583,6 +600,21 @@ button { font: inherit; }
 .profile-form-footer p svg { flex: 0 0 auto; color: #55835c; }
 .profile-form-footer button { min-height: 41px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 15px; border: 0; border-radius: 999px; color: #fff; background: #286347; font: inherit; font-size: 11px; font-weight: 700; cursor: pointer; }
 .profile-form-footer button:disabled { opacity: .55; cursor: wait; }
+.admin-profile-page .profile-image-picker > div > p { font-size: 12px; }
+.admin-profile-page .profile-image-button { min-height: 34px; padding: 0 12px; font-size: 11px; }
+.admin-profile-page .profile-image-remove { min-height: 32px; padding: 0 9px; border-radius: 8px; color: #966b63; font-size: 11px; transition: color .16s, background-color .16s, box-shadow .16s; }
+.admin-profile-page .profile-image-remove:hover,
+.admin-profile-page .profile-image-remove:focus-visible { color: #a43d38; background: #fff0ed; box-shadow: 0 0 0 1px #f3d1cb; outline: none; }
+.admin-profile-page .profile-image-remove:active { color: #8d302d; background: #fbe2de; }
+.admin-profile-page .profile-card-intro > div > span { color: #65786a; font-size: 11px; }
+.admin-profile-page .profile-card-intro p { color: #617267; font-size: 13px; }
+.admin-profile-page .profile-form > label { font-size: 13px; }
+.admin-profile-page .profile-form > label > small { color: #65776a; font-size: 12px; font-weight: 550; }
+.admin-profile-page .profile-form .profile-input-wrap input { font-size: 12px; }
+.admin-profile-page .profile-input-wrap.is-readonly input { color: #435c4b; font-weight: 550; }
+.admin-profile-page .profile-form > label:first-child .profile-input-wrap input { color: #3b5141; font-weight: 550; }
+.admin-profile-page .profile-form-footer p { color: #5d7163; font-size: 12px; }
+.admin-profile-page .profile-form-footer button { font-size: 12px; }
 .operator-dashboard-page { padding-top: 55px; }
 .operator-dashboard-shell { max-width: 1124px; }
 .operator-dashboard-heading { display: flex; align-items: end; justify-content: space-between; gap: 25px; margin-bottom: 24px; }
@@ -635,6 +667,22 @@ button { font: inherit; }
 .admin-dashboard-page { padding-bottom: 72px; }
 .admin-stat-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .admin-stat-card { min-height: 142px; }
+.admin-stat-link { color: inherit; text-align: left; text-decoration: none; cursor: pointer; }
+.admin-stat-link:focus-visible { outline: 3px solid #8cb995; outline-offset: 3px; }
+.admin-customers-toolbar { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+.admin-customers-toolbar label { display: flex; min-height: 43px; flex: 1 1 320px; align-items: center; gap: 9px; padding: 0 13px; border: 1px solid #e2eae0; border-radius: 12px; color: #7b8a7e; background: #fff; }
+.admin-customers-toolbar input { width: 100%; border: 0; outline: 0; color: #355342; background: transparent; font: inherit; font-size: 12px; }
+.admin-customer-status { display: inline-flex; padding: 4px 9px; border-radius: 999px; font-size: 10px; font-weight: 650; }
+.admin-customer-status.active { color: #34704b; background: #edf6ec; }
+.admin-customer-status.inactive { color: #9b554b; background: #fbefed; }
+.admin-customer-identity { display: flex; align-items: center; gap: 10px; min-width: 180px; }
+.admin-customer-identity > img,.admin-customer-avatar-fallback { width: 38px; height: 38px; flex: 0 0 auto; border: 1px solid #d9e6d6; border-radius: 50%; object-fit: cover; }
+.admin-customer-avatar-fallback { display: grid; place-items: center; color: #286548; background: #eaf2e6; font-size: 11px; font-weight: 700; }
+.admin-customer-identity strong { color: #294b37; font-size: 12px; font-weight: 680; }
+.admin-customers-summary { margin: 0 0 13px; color: #819086; font-size: 11px; }
+.admin-customers-pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 15px; color: #829087; font-size: 11px; }
+.admin-customers-pagination button { min-height: 34px; padding: 0 12px; border: 1px solid #e0e9de; border-radius: 9px; color: #42624e; background: #fff; font: inherit; cursor: pointer; }
+.admin-customers-pagination button:disabled { opacity: .48; cursor: not-allowed; }
 .admin-chart-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .admin-chart-grid > .operator-chart-card { grid-column: auto; }
 .admin-chart-grid > .admin-chart-wide { grid-column: 1 / -1; }
@@ -683,7 +731,7 @@ button { font: inherit; }
 .admin-category-card-title > div > span { display: block; overflow: hidden; color: #96a096; font-size: 8px; font-weight: 750; letter-spacing: .1em; text-overflow: ellipsis; white-space: nowrap; }
 .admin-category-card-title h2 { margin: 5px 0 0; color: #2e5039; font-size: 17px; font-weight: 680; letter-spacing: -.035em; }
 .admin-category-card-title > strong { flex: 0 0 auto; padding-top: 12px; color: #4d7954; font-size: 10px; font-weight: 750; }
-.admin-category-card-body > p { min-height: 40px; margin: 11px 0 14px; color: #7f8d81; font-size: 10px; line-height: 1.55; }
+.admin-category-card-body > p { min-height: 40px; margin: 11px 0 14px; color: #617467; font-size: 12px; line-height: 1.6; }
 .admin-category-card-actions { display: flex; align-items: center; gap: 5px; padding-top: 11px; border-top: 1px solid #edf1eb; }
 .admin-category-card-actions button { min-height: 34px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 0 8px; border: 1px solid transparent; border-radius: 8px; color: #58715d; background: #f5f8f3; font: inherit; font-size: 9px; font-weight: 650; cursor: pointer; }
 .admin-category-card-actions button:hover { border-color: #dce8d7; background: #edf5e9; }
@@ -778,6 +826,18 @@ button { font: inherit; }
 .admin-operator-icon-button:hover { color: #356447; background: #f2f7ef; }
 .admin-operator-contact { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 12px; margin-top: 14px; padding: 11px 0; border-top: 1px solid #edf1eb; border-bottom: 1px solid #edf1eb; }
 .admin-operator-contact > span,.admin-operator-details-contact > span { display: inline-flex; align-items: center; gap: 6px; min-width: 0; color: #7c8b7f; font-size: 9px; }
+.admin-operators-page .admin-operator-identity p { font-size: 12px; }
+.admin-operators-page .admin-operator-status { font-size: 10px; }
+.admin-operators-page .admin-operator-contact > span { font-size: 11px; }
+.admin-operators-page .admin-operators-toolbar input,
+.admin-operators-page .admin-operators-toolbar select { font-size: 12px; }
+.admin-operators-page .admin-operators-toolbar > span { font-size: 11px; }
+.admin-operators-page .dashboard-eyebrow { font-size: 12px; }
+.admin-operators-page .dashboard-description { font-size: 16px; }
+.admin-operators-page .admin-operators-stat p { color: #59695d; font-size: 13px; }
+.admin-operators-page .admin-operators-stat small { color: #657568; font-size: 12px; line-height: 1.5; }
+.admin-operators-page .admin-operator-metrics small { color: #657568; font-size: 10px; }
+.admin-operators-page .admin-operator-card-actions button { font-size: 10px; }
 .admin-operator-contact > span > svg,.admin-operator-details-contact > span > svg { flex: 0 0 auto; color: #739077; }
 .admin-operator-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 12px 0; }
 .admin-operator-metrics > div { display: grid; gap: 3px; }
@@ -870,6 +930,18 @@ button { font: inherit; }
 .admin-area-card-copy > p { display: flex; align-items: center; gap: 5px; margin: 0; color: #718275; font-size: 10px; }
 .admin-area-card-copy > p > svg { flex: 0 0 auto; color: #719076; }
 .admin-area-card-copy > p.admin-area-description { min-height: 34px; display: block; margin-top: 10px; color: #88948a; font-size: 10px; line-height: 1.6; }
+.admin-areas-page .dashboard-eyebrow { font-size: 12px; }
+.admin-areas-page .dashboard-description { font-size: 16px; }
+.admin-areas-page .admin-area-stat p { color: #59695d; font-size: 13px; }
+.admin-areas-page .admin-area-stat small { color: #657568; font-size: 12px; line-height: 1.5; }
+.admin-areas-page .admin-area-toolbar input,
+.admin-areas-page .admin-area-toolbar select { font-size: 12px; }
+.admin-areas-page .admin-area-toolbar > span { color: #657568; font-size: 11px; }
+.admin-areas-page .admin-area-status { font-size: 10px; }
+.admin-areas-page .admin-area-card-copy > span { color: #647569; font-size: 10px; }
+.admin-areas-page .admin-area-card-copy > p { color: #586c5d; font-size: 12px; }
+.admin-areas-page .admin-area-card-copy > p.admin-area-description { color: #586c5d; font-size: 12px; }
+.admin-areas-page .admin-area-card-actions button { font-size: 10px; }
 .admin-area-card-actions { display: flex; align-items: center; gap: 5px; padding-top: 11px; border-top: 1px solid #edf1eb; }
 .admin-area-card-actions button { min-height: 33px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 0 8px; border: 1px solid transparent; border-radius: 8px; color: #58715d; background: #f5f8f3; font: inherit; font-size: 9px; font-weight: 650; cursor: pointer; }
 .admin-area-card-actions button:hover { border-color: #dce8d7; background: #edf5e9; }
@@ -991,6 +1063,25 @@ button { font: inherit; }
 .admin-request-actual-total strong { color: #305b3c; }
 .admin-request-rejection-detail { display: flex; gap: 12px; margin-top: 14px; padding: 15px 17px; border: 1px solid #f2d9d4; border-radius: 14px; color: #a34d45; background: #fff8f6; }
 .admin-request-rejection-detail p { margin: 5px 0 0; color: #765e59; font-size: 12px; }
+
+/* Improve legibility on the Admin collection request list. */
+.admin-request-management-page .dashboard-eyebrow { color: #42674b; font-size: 13px; }
+.admin-request-management-page .dashboard-description { color: #4d6253; font-size: 17px; line-height: 1.65; }
+.admin-request-management-page .admin-request-count-card span { color: #3d6048; font-size: 14px; }
+.admin-request-management-page .admin-request-toolbar label,
+.admin-request-management-page .admin-request-toolbar select { color: #3e5a46; }
+.admin-request-management-page .admin-request-toolbar label input,
+.admin-request-management-page .admin-request-toolbar select { font-size: 14px; }
+.admin-request-management-page .admin-request-results-count { color: #4d6253; font-size: 14px; }
+.admin-request-management-page .admin-managed-request-card > header > div:first-child > span { color: #586d5d; font-size: 11px; }
+.admin-request-management-page .admin-managed-request-card h2 { font-size: 22px; }
+.admin-request-management-page .admin-request-badge { font-size: 12px; }
+.admin-request-management-page .admin-managed-request-summary small { color: #586d5d; font-size: 11px; }
+.admin-request-management-page .admin-managed-request-summary strong { color: #355541; font-size: 14px; }
+.admin-request-management-page .admin-managed-request-summary > div > span { color: #52675a; font-size: 13px; }
+.admin-request-management-page .admin-request-rejection-note,
+.admin-request-management-page .admin-managed-request-card > footer { color: #4d6253; font-size: 13px; }
+.admin-request-management-page .admin-managed-request-card > footer > a { color: #205b3a; }
 .admin-request-processing-card { margin-top: 14px; }
 .admin-request-processing-card > article { display: grid; gap: 5px; padding: 12px 0; border-top: 1px solid #edf1ec; color: #758279; font-size: 12px; }
 .admin-request-processing-card > article strong { color: #35543e; }
@@ -1032,9 +1123,13 @@ button { font: inherit; }
 
 .workflow-payment-action { display: grid; gap: 11px; margin-top: 16px; padding: 15px; border: 1px solid #dbe8d8; border-radius: 13px; background: #f6faf3; }
 .workflow-payment-action > div { display: grid; gap: 4px; }
+.workflow-payment-options { display: flex; flex-wrap: wrap; gap: 9px; }
 .workflow-payment-action strong { color: #365c40; font-size: 12px; }
 .workflow-payment-action p { margin: 0; color: #7a887d; font-size: 10px; line-height: 1.5; }
 .workflow-payment-action button { display: inline-flex; width: max-content; min-height: 41px; align-items: center; gap: 8px; padding: 0 14px; border: 0; border-radius: 10px; color: #fff; background: #276442; font: inherit; font-size: 11px; font-weight: 700; cursor: pointer; }
+.workflow-payment-action .workflow-cash-button { border: 1px solid #cbdcc9; color: #315d3e; background: #fff; }
+.workflow-payment-action .workflow-cash-button:hover { background: #edf5e9; }
+.workflow-cash-pending { padding: 10px 12px; border: 1px solid #e6d6aa; border-radius: 10px; color: #765d22; background: #fcf7e9; font-size: 12px; font-weight: 650; }
 .workflow-payment-action button:disabled { opacity: .55; cursor: wait; }
 .workflow-payment-spinner { animation: admin-request-spin .8s linear infinite; }
 .workflow-payment-confirmed { display: flex; align-items: center; gap: 8px; margin: 12px 0 0; color: #3f724a; font-size: 11px; }
@@ -1105,6 +1200,8 @@ button { font: inherit; }
 }
 @media (max-width: 600px) {
   .admin-dashboard-page { padding: 38px 14px 58px; }
+  .admin-customers-toolbar { align-items: stretch; flex-direction: column; }
+  .admin-customers-toolbar label { flex-basis: auto; }
   .admin-dashboard-heading .operator-requests-link { align-self: flex-start; }
   .admin-stat-grid { gap: 9px; }
   .admin-stat-card { min-height: 134px; padding: 14px 12px; }
@@ -1561,6 +1658,11 @@ button { font: inherit; }
   .payment-record-top > .request-status-badge { grid-column: 3; grid-row: 1 / span 2; }
   .payment-record-meta { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .payment-detail-expanded { gap: 12px; }
+  .payment-due-section { padding: 15px 12px; }
+  .payment-due-section h2 { font-size: 18px; }
+  .payment-due-section > header p { font-size: 12px; }
+  .payment-due-card { padding: 12px; }
+  .payment-due-card > strong { font-size: 15px; }
   .profile-card { padding: 20px 16px; }
   .profile-card-intro { align-items: flex-start; }
   .profile-form-footer { align-items: flex-start; flex-direction: column; }
@@ -1778,4 +1880,27 @@ button { font: inherit; }
   .admin-category-modal-backdrop { padding: 12px; }
   .admin-category-modal-image { height: 185px; }
   .admin-category-modal-body { padding: 17px; }
+}
+
+/* Admin overview typography: make labels and supporting copy easy to read. */
+.admin-dashboard-page .dashboard-eyebrow { font-size: 13px; color: #466d50; }
+.admin-dashboard-page .dashboard-description { font-size: 18px; line-height: 1.7; color: #4c6254; }
+.admin-dashboard-page .operator-requests-link { min-height: 39px; padding: 0 13px; gap: 7px; font-size: 13px; }
+.admin-dashboard-page .operator-stat-card p { font-size: 15px; line-height: 1.5; color: #40574a; font-weight: 650; }
+.admin-dashboard-page .operator-stat-card > strong { font-size: clamp(30px, 2.8vw, 38px); color: #214b35; }
+.admin-dashboard-page .operator-stat-card small { font-size: 13px; line-height: 1.55; color: #52675a; }
+.admin-dashboard-page .operator-chart-card > header > div > span { font-size: 12px; letter-spacing: .08em; color: #526e58; }
+.admin-dashboard-page .operator-chart-card h2 { font-size: 22px; }
+.admin-dashboard-page .operator-chart-loading,
+.admin-dashboard-page .operator-chart-empty { font-size: 15px; line-height: 1.65; color: #4c6254; }
+.admin-dashboard-page .recharts-cartesian-axis-tick-value { font-size: 12px; }
+.admin-dashboard-page .recharts-legend-item-text { font-size: 13px !important; }
+
+@media (max-width: 600px) {
+  .admin-dashboard-page .dashboard-description { font-size: 16px; }
+  .admin-dashboard-page .operator-requests-link { font-size: 13px; }
+  .admin-dashboard-page .operator-stat-card p { font-size: 14px; }
+  .admin-dashboard-page .operator-stat-card > strong { font-size: 29px; }
+  .admin-dashboard-page .operator-stat-card small { font-size: 12px; }
+  .admin-dashboard-page .operator-chart-card h2 { font-size: 20px; }
 }

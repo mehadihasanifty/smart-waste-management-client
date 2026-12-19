@@ -17,7 +17,11 @@ export default function AuthRedirectPage() {
     }
 
     const role = (session.user as typeof session.user & { role?: string }).role;
-    router.replace(dashboardPathForRole(role));
+    const requestedPath = new URLSearchParams(window.location.search).get("next");
+    const destination = role?.toLowerCase() === "customer" && requestedPath === "/dashboard/request-pickup"
+      ? requestedPath
+      : dashboardPathForRole(role);
+    router.replace(destination);
     router.refresh();
   }, [isPending, router, session]);
 

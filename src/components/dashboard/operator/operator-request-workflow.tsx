@@ -27,6 +27,8 @@ type OperatorRequestDetails = {
   finalCollectionFeeCurrency: string | null;
   finalFeeConfirmedAt: string | null;
   paymentStatus: string;
+  paymentMethod: string | null;
+  cashPaymentStatus: string | null;
 };
 
 const pickupSlots = [
@@ -72,6 +74,7 @@ export function OperatorRequestWorkflow({ requestId }: { requestId: string }) {
   const [isStarting, setIsStarting] = useState(false);
   const [isSubmittingCollection, setIsSubmittingCollection] = useState(false);
   const [isConfirmingFee, setIsConfirmingFee] = useState(false);
+  const [isConfirmingCashPayment, setIsConfirmingCashPayment] = useState(false);
   const [confirmedDate, setConfirmedDate] = useState("");
   const [confirmedTimeSlot, setConfirmedTimeSlot] = useState("");
   const [collectionDate, setCollectionDate] = useState("");
@@ -219,6 +222,22 @@ export function OperatorRequestWorkflow({ requestId }: { requestId: string }) {
     }
   }
 
+  async function confirmCashPayment() {
+    setIsConfirmingCashPayment(true);
+    setError("");
+    try {
+      const response = await apiFetch(`/api/operator/requests/${encodeURIComponent(requestId)}/confirm-cash-payment`, { method: "PATCH" });
+      const payload = await response.json() as { message?: string };
+      if (!response.ok) throw new Error(payload.message || "Cash receipt could not be confirmed.");
+      toast.success(payload.message || "Cash receipt confirmed and request marked paid.");
+      setReloadKey((value) => value + 1);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Cash receipt could not be confirmed.");
+    } finally {
+      setIsConfirmingCashPayment(false);
+    }
+  }
+
   if (isLoading) return <main className="dashboard-page operator-workflow-page"><div className="dashboard-shell"><div className="requests-empty" role="status"><span className="request-spinner" />Loading assigned request…</div></div></main>;
   if (error && !details) return <main className="dashboard-page operator-workflow-page"><div className="dashboard-shell"><Link className="request-back-link" href="/operator/requests"><ArrowLeft size={15} aria-hidden="true" /> My assigned requests</Link><div className="customer-dashboard-error" role="alert"><p>{error}</p><button type="button" onClick={() => setReloadKey((value) => value + 1)}><RefreshCw size={15} aria-hidden="true" /> Try again</button></div></div></main>;
   if (!details) return null;
@@ -266,6 +285,7 @@ export function OperatorRequestWorkflow({ requestId }: { requestId: string }) {
           <div className="operator-final-fee-items">{details.categories.map((item) => <span key={item.itemIndex}>{item.categoryName}<strong>{displayWeight(item.actualWeightKg)} × {displayFee(item.unitPricePerKg, item.priceCurrency)} / kg = {displayFee(isFinalFeeConfirmed ? item.finalFee : item.calculatedFinalFee, item.priceCurrency)}</strong></span>)}</div>
           {isFinalFeeConfirmed && <p className="operator-saved-notes">Confirmed {displayDate(details.finalFeeConfirmedAt)} · Payment status: {details.paymentStatus}</p>}
           {status === "collected" && <div className="operator-workflow-form-footer operator-final-fee-footer"><p>Confirming sends this server-calculated amount to the Customer and changes the status to AWAITING_PAYMENT.</p><button type="button" disabled={isConfirmingFee || (details.calculatedFinalFee === null && !details.calculatedFinalFeeByCurrency)} onClick={confirmFinalFee}><CheckCircle2 size={15} aria-hidden="true" />{isConfirmingFee ? "Confirming…" : "Confirm final amount"}</button></div>}
+          {isAwaitingPayment && details.paymentMethod?.toLowerCase() === "cash" && details.cashPaymentStatus === "REQUESTED" && <div className="operator-workflow-form-footer operator-final-fee-footer"><p>Confirm only after receiving the exact cash amount shown above. This records the payment and marks the request PAID.</p><button type="button" disabled={isConfirmingCashPayment} onClick={() => void confirmCashPayment()}><CheckCircle2 size={15} aria-hidden="true" />{isConfirmingCashPayment ? "Confirming cash…" : "Confirm cash received"}</button></div>}
           {details.collectionNotes && <p className="operator-saved-notes">{details.collectionNotes}</p>}</section>}
 
         {!canSchedule && !isScheduled && !isInProgress && !isCollected && <div className="request-form-notice operator-status-notice"><Clock3 size={17} aria-hidden="true" /><p>{status === "requested" ? "This request is waiting for Admin approval before it can be scheduled." : `No operator action is available while this request is ${details.status}.`}</p></div>}

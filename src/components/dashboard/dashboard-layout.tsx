@@ -7,7 +7,7 @@ import { Suspense, useState, type ReactNode } from "react";
 import {
   Activity, ChartNoAxesCombined, ChevronLeft, CircleUserRound,
   ClipboardList, CreditCard, Grid2X2, Leaf, MapPinned, Menu, Recycle,
-  Truck, Users, X,
+  Truck, UserRoundCog, Users, X,
 } from "lucide-react";
 import type { PlatformRole } from "@/lib/roles";
 import { authClient } from "@/lib/auth-client";
@@ -24,8 +24,8 @@ const navigation = {
   ],
   admin: [
     ["Overview", "/admin/dashboard", Grid2X2], ["Collection requests", "/admin/requests", ClipboardList],
-    ["Waste categories", "/admin/categories", Recycle], ["Operators", "/admin/operators", Users],
-    ["Service areas", "/admin/areas", MapPinned],
+    ["Waste categories", "/admin/categories", Recycle], ["Customers", "/admin/customers", Users], ["Operators", "/admin/operators", UserRoundCog],
+    ["Service areas", "/admin/areas", MapPinned], ["Profile", "/admin/dashboard/profile", CircleUserRound],
   ],
 } as const;
 

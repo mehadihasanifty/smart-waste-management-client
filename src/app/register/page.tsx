@@ -11,6 +11,7 @@ import { z } from "zod";
 import { AuthFrame } from "@/components/auth/auth-frame";
 import { GoogleSignInButton } from "@/components/auth/google-sign-in-button";
 import { authClient } from "@/lib/auth-client";
+import { getAuthCallbackUrl } from "@/lib/auth-callback-url";
 import { toast } from "sonner";
 import { prepareProfileImage } from "@/lib/profile-image";
 
@@ -48,7 +49,7 @@ export default function RegisterPage() {
         password: values.password,
         role: selectedRole,
         image: profileImage || undefined,
-        callbackURL: "/auth/redirect",
+        callbackURL: getAuthCallbackUrl(),
       });
 
       if (result.error) {
@@ -62,7 +63,7 @@ export default function RegisterPage() {
       }
 
       toast.success("Your Wastoria account is ready.");
-      router.replace("/auth/redirect");
+      router.replace(getAuthCallbackUrl());
       router.refresh();
     } catch {
       toast.error("The authentication server is unreachable. Start the backend with nodemon index.js, then try again.");
@@ -157,7 +158,13 @@ export default function RegisterPage() {
       <div className="auth-divider"><span /> <span>or continue with</span> <span /></div>
       <GoogleSignInButton />
 
-      <p className="auth-switch-copy">Already part of Wastoria? <Link href="/login">Sign in</Link></p>
+      <p className="auth-switch-copy">Already part of Wastoria? <Link href="/login" onClick={(event) => {
+        const next = new URLSearchParams(getAuthCallbackUrl().split("?")[1] || "").get("next");
+        if (next) {
+          event.preventDefault();
+          router.push(`/login?next=${encodeURIComponent(next)}`);
+        }
+      }}>Sign in</Link></p>
     </AuthFrame>
   );
 }

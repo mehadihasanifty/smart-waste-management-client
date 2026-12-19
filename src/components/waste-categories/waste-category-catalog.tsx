@@ -3,8 +3,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { ArrowRight, ArrowUpRight, Leaf, RefreshCw, Recycle, X } from "lucide-react";
+import { authClient } from "@/lib/auth-client";
 import { apiOrigin } from "@/lib/api-url";
+import { dashboardPathForRole } from "@/lib/roles";
 
 type WasteCategory = {
   id: string;
@@ -62,11 +65,18 @@ function formatPrice(category: WasteCategory) {
 }
 
 export function WasteCategoryCatalog() {
+  const { data: session } = authClient.useSession();
   const [categories, setCategories] = useState<WasteCategory[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<WasteCategory | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
   const [retry, setRetry] = useState(0);
+  const role = session?.user ? (session.user as { role?: string }).role : undefined;
+  const pickupHref = session?.user
+    ? role?.toLowerCase() === "customer" || !role
+      ? "/dashboard/request-pickup"
+      : dashboardPathForRole(role)
+    : "/login?next=%2Fdashboard%2Frequest-pickup";
 
   useEffect(() => {
     const controller = new AbortController();
@@ -160,7 +170,7 @@ export function WasteCategoryCatalog() {
                     <button className="waste-details-button" type="button" onClick={() => setSelectedCategory(category)}>
                       Category details <ArrowRight size={15} aria-hidden="true" />
                     </button>
-                    <Link className="waste-request-link" href="/login" aria-label={`Request pickup for ${category.name}`}>
+                    <Link className="waste-request-link" href={pickupHref} aria-label={`Request pickup for ${category.name}`}>
                       Request Pickup <ArrowUpRight size={15} aria-hidden="true" />
                     </Link>
                   </div>
@@ -171,7 +181,7 @@ export function WasteCategoryCatalog() {
         </div>
       )}
 
-      {selectedCategory && (
+      {selectedCategory && typeof document !== "undefined" && createPortal((
         <dialog className="waste-category-dialog" open aria-labelledby="waste-dialog-title" aria-modal="true">
           <div className="waste-dialog-card">
             <button className="waste-dialog-close" type="button" onClick={() => setSelectedCategory(null)} aria-label="Close category details">
@@ -194,13 +204,13 @@ export function WasteCategoryCatalog() {
                   <p>{formatPrice(selectedCategory) ?? "Price not listed"}</p>
                 </div>
               </div>
-              <Link className="button-primary waste-dialog-request" href="/login">
+              <Link className="button-primary waste-dialog-request" href={pickupHref}>
                 Request Pickup <ArrowUpRight size={16} aria-hidden="true" />
               </Link>
             </div>
           </div>
         </dialog>
-      )}
+      ), document.body)}
     </section>
   );
 }

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
+import { getAuthCallbackUrl } from "@/lib/auth-callback-url";
 
 export function GoogleSignInButton() {
   const [isLoading, setIsLoading] = useState(false);
@@ -10,7 +11,7 @@ export function GoogleSignInButton() {
   async function handleGoogleSignIn() {
     setIsLoading(true);
     try {
-      const result = await authClient.signIn.social({ provider: "google", callbackURL: "/auth/redirect" });
+      const result = await authClient.signIn.social({ provider: "google", callbackURL: getAuthCallbackUrl() });
       if (result.error) {
         toast.error(result.error.message || "Google sign-in could not be started.");
       }

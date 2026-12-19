@@ -6,8 +6,8 @@ import { apiFetch } from "@/lib/api-client";
 export type CollectionPagination = { page: number; limit: number; total: number; totalPages: number };
 type Filters = { q: string; status: string; paymentStatus: string; sort: string };
 
-export function useCollectionList<T>(endpoint: "/api/admin/requests" | "/api/operator/requests") {
-  const [filters, setFilters] = useState<Filters>({ q: "", status: "all", paymentStatus: "all", sort: "newest" });
+export function useCollectionList<T>(endpoint: "/api/admin/requests" | "/api/operator/requests", initialFilters: Partial<Filters> = {}) {
+  const [filters, setFilters] = useState<Filters>(() => ({ q: "", status: "all", paymentStatus: "all", sort: "newest", ...initialFilters }));
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(12);
   const [revision, setRevision] = useState(0);

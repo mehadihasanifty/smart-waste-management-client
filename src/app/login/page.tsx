@@ -10,6 +10,7 @@ import { z } from "zod";
 import { AuthFrame } from "@/components/auth/auth-frame";
 import { GoogleSignInButton } from "@/components/auth/google-sign-in-button";
 import { authClient } from "@/lib/auth-client";
+import { getAuthCallbackUrl } from "@/lib/auth-callback-url";
 import { toast } from "sonner";
 
 const loginSchema = z.object({
@@ -36,7 +37,7 @@ export default function LoginPage() {
       const result = await authClient.signIn.email({
         email: values.email.trim().toLowerCase(),
         password: values.password,
-        callbackURL: "/auth/redirect",
+        callbackURL: getAuthCallbackUrl(),
       });
 
       if (result.error) {
@@ -45,7 +46,7 @@ export default function LoginPage() {
       }
 
       toast.success("You're signed in. Welcome back.");
-      router.replace("/auth/redirect");
+      router.replace(getAuthCallbackUrl());
       router.refresh();
     } catch {
       toast.error("We couldn't reach the authentication service. Please try again.");
@@ -90,7 +91,13 @@ export default function LoginPage() {
       <div className="auth-divider"><span /> <span>or continue with</span> <span /></div>
       <GoogleSignInButton />
 
-      <p className="auth-switch-copy">New to Wastoria? <Link href="/register">Create an account</Link></p>
+      <p className="auth-switch-copy">New to Wastoria? <Link href="/register" onClick={(event) => {
+        const next = new URLSearchParams(getAuthCallbackUrl().split("?")[1] || "").get("next");
+        if (next) {
+          event.preventDefault();
+          router.push(`/register?next=${encodeURIComponent(next)}`);
+        }
+      }}>Create an account</Link></p>
     </AuthFrame>
   );
 }

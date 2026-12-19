@@ -48,12 +48,12 @@ function formatNumber(value: number, digits = 0) {
   return new Intl.NumberFormat(undefined, { maximumFractionDigits: digits }).format(value);
 }
 
-function SummaryCard({ label, value, note, icon: Icon, tone }: { label: string; value: string; note: string; icon: ElementType; tone: string }) {
+function SummaryCard({ label, value, note, icon: Icon, tone, href }: { label: string; value: string; note: string; icon: ElementType; tone: string; href: string }) {
   return (
-    <article className="operator-stat-card admin-stat-card">
+    <Link className="operator-stat-card admin-stat-card admin-stat-link" href={href} aria-label={`${label}: ${value}. ${note}`}>
       <span className={`operator-stat-icon ${tone}`}><Icon size={19} strokeWidth={1.8} aria-hidden="true" /></span>
       <p>{label}</p><strong>{value}</strong><small>{note}</small>
-    </article>
+    </Link>
   );
 }
 
@@ -109,15 +109,15 @@ export function AdminDashboardOverview() {
 
         {error ? <div className="customer-dashboard-error" role="alert"><p>{error}</p><button type="button" onClick={() => { setIsLoading(true); setReloadKey((value) => value + 1); }}><RefreshCw size={15} aria-hidden="true" /> Try again</button></div> : <>
           <section className="admin-stat-grid" aria-label="Platform summary" aria-busy={isLoading}>
-            <SummaryCard label="Total customers" value={isLoading ? "—" : formatNumber(stats?.totalCustomers ?? 0)} note="Registered customer accounts" icon={Users} tone="green" />
-            <SummaryCard label="Total operators" value={isLoading ? "—" : formatNumber(stats?.totalOperators ?? 0)} note="Collection team accounts" icon={UserRoundCog} tone="blue" />
-            <SummaryCard label="Collection requests" value={isLoading ? "—" : formatNumber(stats?.totalCollectionRequests ?? 0)} note="All requests on the platform" icon={ClipboardList} tone="violet" />
-            <SummaryCard label="Pending requests" value={isLoading ? "—" : formatNumber(stats?.pendingRequests ?? 0)} note="Awaiting approval or action" icon={Clock3} tone="amber" />
-            <SummaryCard label="Scheduled pickups" value={isLoading ? "—" : formatNumber(stats?.scheduledPickups ?? 0)} note="Confirmed collection visits" icon={CalendarDays} tone="blue" />
-            <SummaryCard label="Completed requests" value={isLoading ? "—" : formatNumber(stats?.completedRequests ?? 0)} note="Collection and processing complete" icon={CheckCircle2} tone="mint" />
-            <SummaryCard label="Waste collected" value={isLoading ? "—" : `${formatNumber(stats?.totalWasteCollectedKg ?? 0, 2)} kg`} note="Recorded actual collection weight" icon={Scale} tone="violet" />
-            <SummaryCard label="Waste recycled" value={isLoading ? "—" : `${formatNumber(stats?.totalRecycledWasteKg ?? 0, 2)} kg`} note="Recorded recyclable weight" icon={Leaf} tone="green" />
-            <SummaryCard label="Total revenue" value={isLoading ? "—" : (data?.analytics?.revenueByCurrency.length ?? 0) > 1 ? "Multiple currencies" : money(stats?.totalRevenue ?? 0)} note="Paid collection records" icon={DollarSign} tone="amber" />
+            <SummaryCard label="Total customers" value={isLoading ? "—" : formatNumber(stats?.totalCustomers ?? 0)} note="Registered customer accounts · view customers" icon={Users} tone="green" href="/admin/customers" />
+            <SummaryCard label="Total operators" value={isLoading ? "—" : formatNumber(stats?.totalOperators ?? 0)} note="Collection team accounts · view operators" icon={UserRoundCog} tone="blue" href="/admin/operators" />
+            <SummaryCard label="Collection requests" value={isLoading ? "—" : formatNumber(stats?.totalCollectionRequests ?? 0)} note="All requests on the platform · view requests" icon={ClipboardList} tone="violet" href="/admin/requests" />
+            <SummaryCard label="Pending requests" value={isLoading ? "—" : formatNumber(stats?.pendingRequests ?? 0)} note="Awaiting approval or action · view pending" icon={Clock3} tone="amber" href="/admin/requests?status=requested" />
+            <SummaryCard label="Scheduled pickups" value={isLoading ? "—" : formatNumber(stats?.scheduledPickups ?? 0)} note="Confirmed collection visits · view schedule" icon={CalendarDays} tone="blue" href="/admin/requests?status=scheduled" />
+            <SummaryCard label="Completed requests" value={isLoading ? "—" : formatNumber(stats?.completedRequests ?? 0)} note="Collection and processing complete · view completed" icon={CheckCircle2} tone="mint" href="/admin/requests?status=completed" />
+            <SummaryCard label="Waste collected" value={isLoading ? "—" : `${formatNumber(stats?.totalWasteCollectedKg ?? 0, 2)} kg`} note="Recorded actual collection weight · view requests" icon={Scale} tone="violet" href="/admin/requests" />
+            <SummaryCard label="Waste recycled" value={isLoading ? "—" : `${formatNumber(stats?.totalRecycledWasteKg ?? 0, 2)} kg`} note="Recorded recyclable weight · view completed" icon={Leaf} tone="green" href="/admin/requests?status=completed" />
+            <SummaryCard label="Total revenue" value={isLoading ? "—" : (data?.analytics?.revenueByCurrency.length ?? 0) > 1 ? "Multiple currencies" : money(stats?.totalRevenue ?? 0)} note="Paid collection records · view payments" icon={DollarSign} tone="amber" href="/admin/requests?paymentStatus=paid" />
           </section>
 
           <section className="operator-chart-grid admin-chart-grid" aria-label="Platform analytics" aria-busy={isLoading}>

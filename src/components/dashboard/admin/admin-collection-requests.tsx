@@ -22,8 +22,8 @@ function dateLabel(value: string | null) { if (!value) return "Date not set"; co
 function normalized(value: string) { return value.toLowerCase().replace(/[_-]+/g, " ").trim(); }
 function needsApproval(status: string) { return ["requested", "pending", "awaiting approval", "pending approval"].includes(normalized(status)); }
 
-export function AdminCollectionRequests() {
-  const list = useCollectionList<AdminRequestRow>("/api/admin/requests");
+export function AdminCollectionRequests({ initialStatus = "all", initialPaymentStatus = "all" }: { initialStatus?: string; initialPaymentStatus?: string }) {
+  const list = useCollectionList<AdminRequestRow>("/api/admin/requests", { status: initialStatus, paymentStatus: initialPaymentStatus });
   const { records: requests, loading, error, filters, updateFilter, pagination } = list;
   const visibleRequests = requests;
   const query = filters.q;
