@@ -1,6 +1,8 @@
 "use client";
 
 import { LoadingRows } from "@/components/status/loading-rows";
+import { useLocalList } from "@/lib/use-local-list";
+import { CollectionPaginationControls, NameSort } from "@/components/dashboard/collection-list-controls";
 
 import Image from "next/image";
 import Link from "next/link";
@@ -76,6 +78,7 @@ export function AdminWasteCategories() {
     const matchesStatus = filter === "all" || (filter === "active" ? category.isActive : !category.isActive);
     return matchesText && matchesStatus;
   }), [categories, filter, query]);
+  const categoryList = useLocalList(visibleCategories, (category) => category.name);
 
   function openCreate() {
     setEditing(null); setForm(blankForm); setPreviewUrl(""); setIsFormOpen(true); setSelected(null);
@@ -188,8 +191,8 @@ export function AdminWasteCategories() {
         </header>
 
         <section className="admin-category-toolbar" aria-label="Category filters">
-          <label className="admin-category-search"><Search size={17} aria-hidden="true" /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search categories" aria-label="Search categories" /></label>
-          <label className="admin-category-filter"><span>Status</span><select value={filter} onChange={(event) => setFilter(event.target.value as typeof filter)}><option value="all">All categories</option><option value="active">Active only</option><option value="inactive">Inactive only</option></select><ChevronDown size={14} aria-hidden="true" /></label>
+          <label className="admin-category-search"><Search size={17} aria-hidden="true" /><input value={query} onChange={(event) => { setQuery(event.target.value); categoryList.resetPage(); }} placeholder="Search categories" aria-label="Search categories" /></label>
+          <label className="admin-category-filter"><span>Status</span><select value={filter} onChange={(event) => { setFilter(event.target.value as typeof filter); categoryList.resetPage(); }}><option value="all">All categories</option><option value="active">Active only</option><option value="inactive">Inactive only</option></select><ChevronDown size={14} aria-hidden="true" /></label>
           <span className="admin-category-count">{visibleCategories.length} {visibleCategories.length === 1 ? "category" : "categories"}</span>
         </section>
 
@@ -213,8 +216,9 @@ export function AdminWasteCategories() {
           </form>
         </section>}
 
+        {!loading && categoryList.pagination.total > 0 && <div className="local-list-controls"><NameSort value={categoryList.sort} onChange={categoryList.changeSort} /><CollectionPaginationControls pagination={categoryList.pagination} onPage={categoryList.changePage} onLimit={categoryList.changeLimit} /></div>}
         {loading ? <LoadingRows label="Loading waste categories" /> : visibleCategories.length ? <section className="admin-category-grid" aria-label="Waste categories">
-          {visibleCategories.map((category) => <article className="admin-category-card" key={category.id}>
+          {categoryList.items.map((category) => <article className="admin-category-card" key={category.id}>
             <div className="admin-category-card-image">{category.imageUrl ? <Image src={category.imageUrl} alt={category.name} fill unoptimized sizes="(max-width: 600px) 100vw, (max-width: 900px) 50vw, 340px" /> : <span><ImagePlus size={27} aria-hidden="true" /></span>}<span className={`admin-category-badge ${category.isActive ? "active" : "inactive"}`}><i />{category.isActive ? "Active" : "Inactive"}</span></div>
             <div className="admin-category-card-body"><div className="admin-category-card-title"><div><span>CATEGORY · {category.slug}</span><h2>{category.name}</h2></div><strong>{formatPrice(category)}</strong></div><p>{category.description || "No category description has been added yet."}</p>
               <div className="admin-category-card-actions"><button type="button" onClick={() => setSelected(category)}><Eye size={15} aria-hidden="true" /> Details</button><button type="button" onClick={() => openEdit(category)}><Pencil size={15} aria-hidden="true" /> Edit</button><button type="button" onClick={() => void toggleStatus(category)} disabled={busyId === category.id}><span className={`admin-category-toggle-dot ${category.isActive ? "active" : ""}`} />{category.isActive ? "Deactivate" : "Activate"}</button><button className="danger" type="button" onClick={() => void removeCategory(category)} disabled={busyId === category.id} aria-label={`Delete or deactivate ${category.name}`}><Trash2 size={15} aria-hidden="true" /></button></div>

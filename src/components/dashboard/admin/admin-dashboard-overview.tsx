@@ -11,10 +11,12 @@ import {
   ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from "recharts";
 import { apiFetch } from "@/lib/api-client";
+import { CollectionAnalyticsReports, type CollectionAnalytics } from "./collection-analytics";
 
 type ChartRow = { key: string; month: string; requests?: number; revenue?: number };
 type DistributionRow = { name: string; value: number };
 type AdminOverviewData = {
+  analytics?: CollectionAnalytics;
   stats: {
     totalCustomers: number;
     totalOperators: number;
@@ -68,7 +70,6 @@ export function AdminDashboardOverview() {
   useEffect(() => {
     const controller = new AbortController();
     async function loadOverview() {
-      setIsLoading(true);
       try {
         const response = await apiFetch("/api/admin/dashboard/overview", { signal: controller.signal });
         const payload = await response.json() as AdminOverviewData & { message?: string };
@@ -106,7 +107,7 @@ export function AdminDashboardOverview() {
           </div>
         </header>
 
-        {error ? <div className="customer-dashboard-error" role="alert"><p>{error}</p><button type="button" onClick={() => setReloadKey((value) => value + 1)}><RefreshCw size={15} aria-hidden="true" /> Try again</button></div> : <>
+        {error ? <div className="customer-dashboard-error" role="alert"><p>{error}</p><button type="button" onClick={() => { setIsLoading(true); setReloadKey((value) => value + 1); }}><RefreshCw size={15} aria-hidden="true" /> Try again</button></div> : <>
           <section className="admin-stat-grid" aria-label="Platform summary" aria-busy={isLoading}>
             <SummaryCard label="Total customers" value={isLoading ? "—" : formatNumber(stats?.totalCustomers ?? 0)} note="Registered customer accounts" icon={Users} tone="green" />
             <SummaryCard label="Total operators" value={isLoading ? "—" : formatNumber(stats?.totalOperators ?? 0)} note="Collection team accounts" icon={UserRoundCog} tone="blue" />
@@ -116,7 +117,7 @@ export function AdminDashboardOverview() {
             <SummaryCard label="Completed requests" value={isLoading ? "—" : formatNumber(stats?.completedRequests ?? 0)} note="Collection and processing complete" icon={CheckCircle2} tone="mint" />
             <SummaryCard label="Waste collected" value={isLoading ? "—" : `${formatNumber(stats?.totalWasteCollectedKg ?? 0, 2)} kg`} note="Recorded actual collection weight" icon={Scale} tone="violet" />
             <SummaryCard label="Waste recycled" value={isLoading ? "—" : `${formatNumber(stats?.totalRecycledWasteKg ?? 0, 2)} kg`} note="Recorded recyclable weight" icon={Leaf} tone="green" />
-            <SummaryCard label="Total revenue" value={isLoading ? "—" : money(stats?.totalRevenue ?? 0)} note="Successful customer payments" icon={DollarSign} tone="amber" />
+            <SummaryCard label="Total revenue" value={isLoading ? "—" : (data?.analytics?.revenueByCurrency.length ?? 0) > 1 ? "Multiple currencies" : money(stats?.totalRevenue ?? 0)} note="Paid collection records" icon={DollarSign} tone="amber" />
           </section>
 
           <section className="operator-chart-grid admin-chart-grid" aria-label="Platform analytics" aria-busy={isLoading}>
@@ -125,7 +126,7 @@ export function AdminDashboardOverview() {
             </ChartPanel>
 
             <ChartPanel title="Monthly revenue" eyebrow={`PAID AMOUNTS · ${currency}`}>
-              {isLoading ? <div className="operator-chart-loading">Loading payment activity…</div> : <div className="operator-chart-frame"><ResponsiveContainer width="100%" height="100%"><BarChart data={charts?.monthlyRevenue ?? []} margin={{ top: 12, right: 8, left: -8, bottom: 0 }}><CartesianGrid vertical={false} stroke="#edf1eb" /><XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: "#89968b", fontSize: 10 }} /><YAxis axisLine={false} tickLine={false} tick={{ fill: "#89968b", fontSize: 9 }} /><Tooltip cursor={{ fill: "#f4f7f2" }} formatter={(value) => [money(Number(value)), "Revenue"]} contentStyle={{ border: "1px solid #e4ebe1", borderRadius: 10, fontSize: 11 }} /><Bar dataKey="revenue" name="Revenue" fill="#c49a4c" radius={[5, 5, 0, 0]} maxBarSize={28} /></BarChart></ResponsiveContainer></div>}
+              {isLoading ? <div className="operator-chart-loading">Loading payment activity…</div> : (data?.analytics?.revenueByCurrency.length ?? 0) > 1 ? <div className="operator-chart-empty">Multiple currencies are recorded. See the currency breakdown below.</div> : <div className="operator-chart-frame"><ResponsiveContainer width="100%" height="100%"><BarChart data={charts?.monthlyRevenue ?? []} margin={{ top: 12, right: 8, left: -8, bottom: 0 }}><CartesianGrid vertical={false} stroke="#edf1eb" /><XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: "#89968b", fontSize: 10 }} /><YAxis axisLine={false} tickLine={false} tick={{ fill: "#89968b", fontSize: 9 }} /><Tooltip cursor={{ fill: "#f4f7f2" }} formatter={(value) => [money(Number(value)), "Revenue"]} contentStyle={{ border: "1px solid #e4ebe1", borderRadius: 10, fontSize: 11 }} /><Bar dataKey="revenue" name="Revenue" fill="#c49a4c" radius={[5, 5, 0, 0]} maxBarSize={28} /></BarChart></ResponsiveContainer></div>}
             </ChartPanel>
 
             <ChartPanel title="Waste category distribution" eyebrow="REQUESTED COLLECTION MIX">
@@ -140,6 +141,7 @@ export function AdminDashboardOverview() {
               {isLoading ? <div className="operator-chart-loading">Loading request statuses…</div> : charts?.requestStatusDistribution.length ? <div className="operator-chart-frame admin-status-chart"><ResponsiveContainer width="100%" height="100%"><BarChart data={charts.requestStatusDistribution} margin={{ top: 10, right: 10, left: -16, bottom: 14 }}><CartesianGrid vertical={false} stroke="#edf1eb" /><XAxis dataKey="name" axisLine={false} tickLine={false} interval={0} angle={-12} textAnchor="end" height={48} tick={{ fill: "#89968b", fontSize: 9 }} /><YAxis allowDecimals={false} axisLine={false} tickLine={false} tick={{ fill: "#89968b", fontSize: 10 }} /><Tooltip cursor={{ fill: "#f4f7f2" }} contentStyle={{ border: "1px solid #e4ebe1", borderRadius: 10, fontSize: 11 }} /><Bar dataKey="value" name="Requests" radius={[5, 5, 0, 0]} maxBarSize={46}>{charts.requestStatusDistribution.map((entry) => <Cell key={entry.name} fill={statusColors[entry.name] ?? "#85aa75"} />)}</Bar></BarChart></ResponsiveContainer></div> : <div className="operator-chart-empty">Request status data will appear as requests are submitted.</div>}
             </ChartPanel>
           </section>
+          {!isLoading && data?.analytics && <CollectionAnalyticsReports data={data.analytics} />}
         </>}
       </div>
     </main>

@@ -1,0 +1,9 @@
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 20px; }
+.report { min-width: 0; padding: 20px; background: white; border: 1px solid #dce8dc; border-radius: 16px; color: #244631; }
+.report h2 { font-size: 19px; margin: 0 0 12px; }
+.report dl { margin: 0; }
+.report dl > div { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid #edf2eb; font-size: 14px; }
+.report dt, .report dd { overflow-wrap: anywhere; }
+.report dd { margin: 0; text-align: right; font-weight: 600; }
+.report p { color: #627868; }
+@media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }

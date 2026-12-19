@@ -5,6 +5,8 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { ArrowLeft, Check, Eye, LoaderCircle, MapPin, MapPinned, Pencil, Plus, RefreshCw, Search, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { apiFetch } from "@/lib/api-client";
+import { useLocalList } from "@/lib/use-local-list";
+import { CollectionPaginationControls, NameSort } from "@/components/dashboard/collection-list-controls";
 
 type ServiceArea = { id: string; name: string; city: string; description: string; isActive: boolean; createdAt: string | null; updatedAt: string | null };
 type AreaForm = { name: string; city: string; description: string; isActive: boolean };
@@ -32,7 +34,6 @@ export function AdminServiceAreas() {
 
   useEffect(() => {
     const controller = new AbortController();
-    setLoading(true);
     void apiFetch("/api/admin/areas", { signal: controller.signal }).then(async (response) => {
       const payload = await response.json() as { areas?: ServiceArea[]; message?: string };
       if (!response.ok) throw new Error(payload.message || "Service areas could not be loaded.");
@@ -48,6 +49,7 @@ export function AdminServiceAreas() {
     const statusMatches = statusFilter === "all" || (statusFilter === "active" ? area.isActive : !area.isActive);
     return textMatches && statusMatches;
   }), [areas, query, statusFilter]);
+  const areaList = useLocalList(visibleAreas, (area) => area.name);
   const activeCount = areas.filter((area) => area.isActive).length;
 
   function openCreate() { setSelected(null); setForm(emptyForm); setModal("create"); }
@@ -122,11 +124,12 @@ export function AdminServiceAreas() {
 
         <section className="admin-area-stats" aria-label="Service area summary">{stats.map(({ label, value, note, icon: Icon }) => <article className="operator-stat-card admin-area-stat" key={label}><span className="operator-stat-icon green"><Icon size={18} aria-hidden="true" /></span><p>{label}</p><strong>{new Intl.NumberFormat().format(value)}</strong><small>{note}</small></article>)}</section>
 
-        <section className="admin-area-toolbar" aria-label="Service area filters"><label><Search size={16} aria-hidden="true" /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search area, city or district" aria-label="Search service areas" /></label><select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value as typeof statusFilter)} aria-label="Filter service areas by status"><option value="all">All areas</option><option value="active">Active</option><option value="inactive">Inactive</option></select><span>{visibleAreas.length} shown</span></section>
+        <section className="admin-area-toolbar" aria-label="Service area filters"><label><Search size={16} aria-hidden="true" /><input value={query} onChange={(event) => { setQuery(event.target.value); areaList.resetPage(); }} placeholder="Search area, city or district" aria-label="Search service areas" /></label><select value={statusFilter} onChange={(event) => { setStatusFilter(event.target.value as typeof statusFilter); areaList.resetPage(); }} aria-label="Filter service areas by status"><option value="all">All areas</option><option value="active">Active</option><option value="inactive">Inactive</option></select><span>{visibleAreas.length} shown</span></section>
 
-        {error && <div className="request-form-error" role="alert">{error}<button type="button" onClick={() => setReload((value) => value + 1)}><RefreshCw size={14} aria-hidden="true" /> Try again</button></div>}
+        {error && <div className="request-form-error" role="alert">{error}<button type="button" onClick={() => { setLoading(true); setReload((value) => value + 1); }}><RefreshCw size={14} aria-hidden="true" /> Try again</button></div>}
+        {!loading && areaList.pagination.total > 0 && <div className="local-list-controls"><NameSort value={areaList.sort} onChange={areaList.changeSort} /><CollectionPaginationControls pagination={areaList.pagination} onPage={areaList.changePage} onLimit={areaList.changeLimit} /></div>}
         {loading ? <div className="requests-empty" role="status"><span className="request-spinner" />Loading collection areas…</div> : visibleAreas.length ? <section className="admin-area-grid" aria-label="Service areas">
-          {visibleAreas.map((area) => <article className="admin-area-card" key={area.id}><header><span className="admin-area-pin"><MapPin size={19} aria-hidden="true" /></span><span className={`admin-area-status ${area.isActive ? "active" : "inactive"}`}><i />{area.isActive ? "Active" : "Inactive"}</span></header><div className="admin-area-card-copy"><span>SERVICE AREA</span><h2>{area.name}</h2><p><MapPin size={14} aria-hidden="true" />{area.city}</p><p className="admin-area-description">{area.description}</p></div><footer className="admin-area-card-actions"><button type="button" onClick={() => { setSelected(area); setModal("details"); }}><Eye size={14} aria-hidden="true" /> Details</button><button type="button" onClick={() => openEdit(area)}><Pencil size={14} aria-hidden="true" /> Edit</button><button type="button" disabled={busyId === area.id} onClick={() => void toggleStatus(area)}>{busyId === area.id ? <LoaderCircle className="admin-area-spinner" size={14} /> : <span className={`admin-area-toggle-dot ${area.isActive ? "active" : ""}`} />}{area.isActive ? "Deactivate" : "Activate"}</button><button className="danger" type="button" aria-label={`Delete or deactivate ${area.name}`} disabled={busyId === area.id} onClick={() => void removeArea(area)}><Trash2 size={15} aria-hidden="true" /></button></footer></article>)}
+          {areaList.items.map((area) => <article className="admin-area-card" key={area.id}><header><span className="admin-area-pin"><MapPin size={19} aria-hidden="true" /></span><span className={`admin-area-status ${area.isActive ? "active" : "inactive"}`}><i />{area.isActive ? "Active" : "Inactive"}</span></header><div className="admin-area-card-copy"><span>SERVICE AREA</span><h2>{area.name}</h2><p><MapPin size={14} aria-hidden="true" />{area.city}</p><p className="admin-area-description">{area.description}</p></div><footer className="admin-area-card-actions"><button type="button" onClick={() => { setSelected(area); setModal("details"); }}><Eye size={14} aria-hidden="true" /> Details</button><button type="button" onClick={() => openEdit(area)}><Pencil size={14} aria-hidden="true" /> Edit</button><button type="button" disabled={busyId === area.id} onClick={() => void toggleStatus(area)}>{busyId === area.id ? <LoaderCircle className="admin-area-spinner" size={14} /> : <span className={`admin-area-toggle-dot ${area.isActive ? "active" : ""}`} />}{area.isActive ? "Deactivate" : "Activate"}</button><button className="danger" type="button" aria-label={`Delete or deactivate ${area.name}`} disabled={busyId === area.id} onClick={() => void removeArea(area)}><Trash2 size={15} aria-hidden="true" /></button></footer></article>)}
         </section> : <section className="operator-recycling-empty admin-area-empty"><span><MapPinned size={23} aria-hidden="true" /></span><h2>{areas.length ? "No areas match these filters" : "No collection areas yet"}</h2><p>{areas.length ? "Try another search or status filter." : "Add a city or district to make pickup coverage available to Customers."}</p>{!areas.length && <button className="admin-area-primary-button" type="button" onClick={openCreate}><Plus size={15} aria-hidden="true" /> Add service area</button>}</section>}
       </div>
 

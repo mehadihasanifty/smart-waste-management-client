@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
+import { useCollectionList } from "@/lib/use-collection-list";
+import { CollectionPaginationControls, CollectionSort } from "@/components/dashboard/collection-list-controls";
 import { ArrowLeft, ArrowRight, CalendarDays, Check, ClipboardList, Clock3, CreditCard, Leaf, LoaderCircle, MapPin, RefreshCw, Search, Truck, UserRound, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { apiFetch } from "@/lib/api-client";
@@ -19,52 +21,29 @@ function normalized(value: string) { return value.toLowerCase().replace(/[_-]+/g
 function needsApproval(status: string) { return ["requested", "pending", "awaiting approval", "pending approval"].includes(normalized(status)); }
 
 export function AdminCollectionRequests() {
-  const [requests, setRequests] = useState<AdminRequestRow[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [reload, setReload] = useState(0);
-  const [query, setQuery] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
-  const [paymentFilter, setPaymentFilter] = useState("all");
-
-  useEffect(() => {
-    const controller = new AbortController();
-    const timer = window.setTimeout(() => {
-      setLoading(true);
-      void apiFetch("/api/admin/requests", { signal: controller.signal }).then(async (response) => {
-        const payload = await response.json() as { requests?: AdminRequestRow[]; message?: string };
-        if (!response.ok) throw new Error(payload.message || "Requests could not be loaded.");
-        if (!controller.signal.aborted) { setRequests(payload.requests ?? []); setError(""); }
-      }).catch((cause: unknown) => {
-        if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : "Requests could not be loaded.");
-      }).finally(() => { if (!controller.signal.aborted) setLoading(false); });
-    }, 0);
-    return () => { window.clearTimeout(timer); controller.abort(); };
-  }, [reload]);
-
-  const visibleRequests = useMemo(() => requests.filter((request) => {
-    const search = `${request.requestNumber} ${request.customerName} ${request.customerEmail}`.toLowerCase();
-    const matchesSearch = search.includes(query.trim().toLowerCase());
-    const matchesStatus = statusFilter === "all" || normalized(request.status) === normalized(statusFilter);
-    const matchesPayment = paymentFilter === "all" || normalized(request.paymentStatus) === normalized(paymentFilter);
-    return matchesSearch && matchesStatus && matchesPayment;
-  }), [requests, query, statusFilter, paymentFilter]);
+  const list = useCollectionList<AdminRequestRow>("/api/admin/requests");
+  const { records: requests, loading, error, filters, updateFilter, pagination } = list;
+  const visibleRequests = requests;
+  const query = filters.q;
+  const statusFilter = filters.status;
+  const paymentFilter = filters.paymentStatus;
   const pendingCount = requests.filter((item) => ["requested", "pending", "awaiting approval", "pending approval"].includes(normalized(item.status))).length;
 
   return (
     <main className="dashboard-page operator-workflow-page admin-request-management-page">
       <div className="dashboard-shell admin-request-management-shell">
         <Link className="request-back-link" href="/admin/dashboard"><ArrowLeft size={15} aria-hidden="true" /> Admin dashboard</Link>
-        <header className="operator-workflow-heading admin-request-management-heading"><div><span className="dashboard-eyebrow"><ClipboardList size={15} aria-hidden="true" /> ADMIN WORKSPACE · REQUEST REVIEW</span><h1>Collection requests.</h1><p className="dashboard-description">Review Customer requests, assign an active Operator and track payment and collection progress.</p></div><div className="admin-request-count-card"><span><Clock3 size={16} aria-hidden="true" /> Awaiting review</span><strong>{new Intl.NumberFormat().format(pendingCount)}</strong></div></header>
+        <header className="operator-workflow-heading admin-request-management-heading"><div><span className="dashboard-eyebrow"><ClipboardList size={15} aria-hidden="true" /> ADMIN WORKSPACE · REQUEST REVIEW</span><h1>Collection requests.</h1><p className="dashboard-description">Review Customer requests, assign an active Operator and track payment and collection progress.</p></div><div className="admin-request-count-card"><span><Clock3 size={16} aria-hidden="true" /> Awaiting review on this page</span><strong>{new Intl.NumberFormat().format(pendingCount)}</strong></div></header>
 
         <section className="admin-request-toolbar" aria-label="Search and filter collection requests">
-          <label><Search size={16} aria-hidden="true" /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search request number or Customer" aria-label="Search by request number or Customer name" /></label>
-          <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} aria-label="Filter by request status"><option value="all">All request statuses</option><option value="requested">Requested</option><option value="approved">Approved</option><option value="scheduled">Scheduled</option><option value="collected">Collected</option><option value="awaiting payment">Awaiting payment</option><option value="paid">Paid</option><option value="completed">Completed</option><option value="rejected">Rejected</option><option value="cancelled">Cancelled</option></select>
-          <select value={paymentFilter} onChange={(event) => setPaymentFilter(event.target.value)} aria-label="Filter by payment status"><option value="all">All payment statuses</option><option value="unpaid">Unpaid</option><option value="pending">Pending</option><option value="paid">Paid</option><option value="failed">Failed</option></select>
-          <span className="admin-request-results-count">{visibleRequests.length} requests</span>
+          <label><Search size={16} aria-hidden="true" /><input value={query} onChange={(event) => updateFilter("q", event.target.value)} placeholder="Search request, customer or area" aria-label="Search collection requests" /></label>
+          <select value={statusFilter} onChange={(event) => updateFilter("status", event.target.value)} aria-label="Filter by request status"><option value="all">All request statuses</option><option value="requested">Requested</option><option value="approved">Approved</option><option value="scheduled">Scheduled</option><option value="collected">Collected</option><option value="awaiting payment">Awaiting payment</option><option value="paid">Paid</option><option value="completed">Completed</option><option value="rejected">Rejected</option><option value="cancelled">Cancelled</option></select>
+          <select value={paymentFilter} onChange={(event) => updateFilter("paymentStatus", event.target.value)} aria-label="Filter by payment status"><option value="all">All payment statuses</option><option value="unpaid">Unpaid</option><option value="pending">Pending</option><option value="paid">Paid</option><option value="failed">Failed</option></select>
+          <CollectionSort value={filters.sort} onChange={(value) => updateFilter("sort", value)} />
+          <span className="admin-request-results-count">{pagination.total} requests</span>
         </section>
 
-        {error && <div className="request-form-error" role="alert">{error}<button type="button" onClick={() => setReload((value) => value + 1)}><RefreshCw size={14} aria-hidden="true" /> Try again</button></div>}
+        {error && <div className="request-form-error" role="alert">{error}<button type="button" onClick={() => list.retry()}><RefreshCw size={14} aria-hidden="true" /> Try again</button></div>}
         {loading ? <div className="requests-empty" role="status"><span className="request-spinner" />Loading all collection requests…</div> : visibleRequests.length ? <section className="admin-managed-request-list" aria-label="All collection requests">
           {visibleRequests.map((item) => <article className="admin-managed-request-card" key={item.id}>
             <header><div><span>REQUEST · {dateLabel(item.updatedAt)}</span><h2>{item.requestNumber}</h2></div><div className="admin-managed-request-badges"><span className={`admin-request-badge ${statusClass(item.status)}`}>{item.status.replace(/[_-]+/g, " ")}</span><span className={`admin-request-badge payment-${statusClass(item.paymentStatus)}`}>{item.paymentStatus.replace(/[_-]+/g, " ")}</span></div></header>
@@ -73,6 +52,7 @@ export function AdminCollectionRequests() {
             <footer><span><CreditCard size={14} aria-hidden="true" /> Estimated {amount(item.estimatedFee)}{item.finalFee !== null ? ` · Final ${amount(item.finalFee)}` : ""}</span><Link href={`/admin/requests/${encodeURIComponent(item.id)}`}>Review details <ArrowRight size={15} aria-hidden="true" /></Link></footer>
           </article>)}
         </section> : <section className="operator-recycling-empty admin-request-empty"><span><ClipboardList size={23} aria-hidden="true" /></span><h2>{requests.length ? "No requests match these filters" : "No collection requests yet"}</h2><p>{requests.length ? "Try a different request search or status filter." : "New Customer collection requests will appear here for review."}</p></section>}
+        {!loading && !error && <CollectionPaginationControls pagination={pagination} onPage={list.changePage} onLimit={list.changeLimit} />}
       </div>
     </main>
   );

@@ -86,3 +86,18 @@
 @media (prefers-reduced-motion: reduce) {
   .loading-indicator, .operator-chart-loading::before { animation: none; }
 }
+.local-list-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.local-list-controls > select {
+  border: 1px solid #cbdccb;
+  border-radius: 20px;
+  padding: 8px 12px;
+  background: white;
+  color: #285e43;
+  font: inherit;
+}

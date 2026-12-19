@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { ArrowLeft, ArrowRight, CalendarDays, ClipboardList, MapPin, RefreshCw, Scale, UserRound } from "lucide-react";
-import { apiFetch } from "@/lib/api-client";
+import { ArrowLeft, ArrowRight, CalendarDays, ClipboardList, MapPin, RefreshCw, Scale, Search, UserRound } from "lucide-react";
+import { useCollectionList } from "@/lib/use-collection-list";
+import { CollectionPaginationControls, CollectionSort } from "@/components/dashboard/collection-list-controls";
 
 type AssignedRequest = {
   id: string;
@@ -37,32 +37,8 @@ function displayWeight(value: number | null) {
 }
 
 export function OperatorAssignedRequests() {
-  const [requests, setRequests] = useState<AssignedRequest[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [reloadKey, setReloadKey] = useState(0);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    async function loadAssignedRequests() {
-      setIsLoading(true);
-      try {
-        const response = await apiFetch("/api/operator/requests", { signal: controller.signal });
-        const payload = await response.json() as { requests?: unknown; message?: string };
-        if (!response.ok) throw new Error(payload.message || "Assigned requests could not be loaded.");
-        if (!controller.signal.aborted) {
-          setRequests(Array.isArray(payload.requests) ? payload.requests as AssignedRequest[] : []);
-          setError("");
-        }
-      } catch (cause) {
-        if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : "Assigned requests could not be loaded.");
-      } finally {
-        if (!controller.signal.aborted) setIsLoading(false);
-      }
-    }
-    void loadAssignedRequests();
-    return () => controller.abort();
-  }, [reloadKey]);
+  const list = useCollectionList<AssignedRequest>("/api/operator/requests");
+  const { records: requests, loading: isLoading, error, filters, updateFilter, pagination } = list;
 
   return (
     <main className="dashboard-page operator-requests-page">
@@ -70,7 +46,17 @@ export function OperatorAssignedRequests() {
         <Link className="request-back-link" href="/operator/dashboard"><ArrowLeft size={15} aria-hidden="true" /> Operator dashboard</Link>
         <header className="operator-requests-heading"><span className="dashboard-eyebrow"><ClipboardList size={15} aria-hidden="true" /> OPERATOR WORKSPACE</span><h1>My assigned requests.</h1><p className="dashboard-description">Collection requests assigned to your operator account. Each card shows the pickup details you need to get started.</p></header>
 
-        {error && <div className="customer-dashboard-error" role="alert"><p>{error}</p><button type="button" onClick={() => setReloadKey((value) => value + 1)}><RefreshCw size={15} aria-hidden="true" /> Try again</button></div>}
+        <section className="admin-request-toolbar" aria-label="Search and filter assigned requests">
+          <label><Search size={16} aria-hidden="true" /><input value={filters.q} onChange={(event) => updateFilter("q", event.target.value)} placeholder="Search request, customer or area" aria-label="Search assigned requests" /></label>
+          <select aria-label="Filter request status" value={filters.status} onChange={(event) => updateFilter("status", event.target.value)}>
+            <option value="all">All statuses</option><option value="REQUESTED">Requested</option><option value="APPROVED">Approved</option>
+            <option value="SCHEDULED">Scheduled</option><option value="COLLECTED">Collected</option><option value="AWAITING_PAYMENT">Awaiting payment</option>
+            <option value="PAID">Paid</option><option value="COMPLETED">Completed</option><option value="CANCELLED">Cancelled</option><option value="REJECTED">Rejected</option>
+          </select>
+          <CollectionSort value={filters.sort} onChange={(value) => updateFilter("sort", value)} />
+          <span className="admin-request-results-count">{pagination.total} requests</span>
+        </section>
+        {error && <div className="customer-dashboard-error" role="alert"><p>{error}</p><button type="button" onClick={list.retry}><RefreshCw size={15} aria-hidden="true" /> Try again</button></div>}
         <section className="operator-assigned-list" aria-label="Requests assigned to you" aria-busy={isLoading}>
           {isLoading ? <div className="requests-empty" role="status"><span className="request-spinner" />Loading your assigned requests…</div>
             : requests.length ? requests.map((request) => <article className="operator-assigned-card" key={request.id}>
@@ -80,6 +66,7 @@ export function OperatorAssignedRequests() {
               <div className="operator-assigned-footer"><div className="operator-assigned-categories"><small>WASTE CATEGORIES</small><div>{request.categories.length ? request.categories.map((category, index) => <span className="operator-category-chip" key={`${category.categoryName}-${index}`}>{category.categoryName}{category.estimatedWeightKg !== null && ` · ${displayWeight(category.estimatedWeightKg)}`}</span>) : <span className="operator-category-chip">Category details not provided</span>}</div></div><div className="operator-assigned-actions"><div className="operator-assigned-weight"><Scale size={17} aria-hidden="true" /><div><small>ESTIMATED TOTAL</small><strong>{displayWeight(request.estimatedWeightKg)}</strong></div></div><Link className="operator-open-request" href={`/operator/requests/${encodeURIComponent(request.id)}`}>Manage request <ArrowRight size={14} aria-hidden="true" /></Link></div></div>
             </article>) : <div className="requests-empty"><span><ClipboardList size={24} aria-hidden="true" /></span><strong>No requests assigned yet</strong><p>Requests assigned to your operator account will appear here.</p></div>}
         </section>
+        {!isLoading && !error && <CollectionPaginationControls pagination={pagination} onPage={list.changePage} onLimit={list.changeLimit} />}
       </div>
     </main>
   );

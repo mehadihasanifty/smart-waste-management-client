@@ -6,6 +6,8 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { ArrowLeft, ArrowRight, Check, ClipboardList, Eye, EyeOff, LoaderCircle, MapPin, Pencil, Phone, Plus, RefreshCw, Search, ShieldCheck, Trash2, UserRoundCog, Users, X } from "lucide-react";
 import { toast } from "sonner";
 import { apiFetch } from "@/lib/api-client";
+import { useLocalList } from "@/lib/use-local-list";
+import { CollectionPaginationControls, NameSort } from "@/components/dashboard/collection-list-controls";
 
 type OperatorStats = { totalAssignedRequests: number; newAssignedRequests: number; scheduledPickups: number; collectedRequests: number; completedRequests: number; totalCollectedWasteKg: number; totalRecycledWasteKg: number };
 type Operator = { id: string; name: string; email: string; phoneNumber: string; image: string | null; isActive: boolean; createdAt: string | null; updatedAt: string | null; stats?: OperatorStats };
@@ -43,7 +45,6 @@ export function AdminOperators() {
 
   useEffect(() => {
     const controller = new AbortController();
-    setLoading(true);
     void apiFetch("/api/admin/operators", { signal: controller.signal }).then(async (response) => {
       const payload = await response.json() as { operators?: Operator[]; message?: string };
       if (!response.ok) throw new Error(payload.message || "Operators could not be loaded.");
@@ -57,7 +58,6 @@ export function AdminOperators() {
   useEffect(() => {
     if (modal !== "details" || !selected) return;
     const controller = new AbortController();
-    setDetailsLoading(true); setDetailsError("");
     void apiFetch(`/api/admin/operators/${encodeURIComponent(selected.id)}`, { signal: controller.signal }).then(async (response) => {
       const payload = await response.json() as OperatorDetails & { message?: string };
       if (!response.ok || !payload.operator) throw new Error(payload.message || "Operator details could not be loaded.");
@@ -73,6 +73,7 @@ export function AdminOperators() {
     const statusMatches = statusFilter === "all" || (statusFilter === "active" ? operator.isActive : !operator.isActive);
     return textMatches && statusMatches;
   }), [operators, query, statusFilter]);
+  const operatorList = useLocalList(filteredOperators, (operator) => operator.name);
   const activeCount = operators.filter((operator) => operator.isActive).length;
   const assignedCount = operators.reduce((total, operator) => total + (operator.stats?.totalAssignedRequests ?? 0), 0);
 
@@ -157,15 +158,16 @@ export function AdminOperators() {
           {summaryCard("Assigned requests", count(assignedCount), "Across all operators", ClipboardList)}
         </section>
 
-        <section className="admin-operators-toolbar" aria-label="Search and filter operators"><label><Search size={16} aria-hidden="true" /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search by name, email or phone" aria-label="Search operators" /></label><select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value as typeof statusFilter)} aria-label="Filter operators by account status"><option value="all">All accounts</option><option value="active">Active</option><option value="inactive">Inactive</option></select><span>{filteredOperators.length} shown</span></section>
+        <section className="admin-operators-toolbar" aria-label="Search and filter operators"><label><Search size={16} aria-hidden="true" /><input value={query} onChange={(event) => { setQuery(event.target.value); operatorList.resetPage(); }} placeholder="Search by name, email or phone" aria-label="Search operators" /></label><select value={statusFilter} onChange={(event) => { setStatusFilter(event.target.value as typeof statusFilter); operatorList.resetPage(); }} aria-label="Filter operators by account status"><option value="all">All accounts</option><option value="active">Active</option><option value="inactive">Inactive</option></select><span>{filteredOperators.length} shown</span></section>
 
-        {error && <div className="request-form-error" role="alert">{error}<button type="button" onClick={() => setReload((value) => value + 1)}><RefreshCw size={14} aria-hidden="true" /> Try again</button></div>}
+        {error && <div className="request-form-error" role="alert">{error}<button type="button" onClick={() => { setLoading(true); setReload((value) => value + 1); }}><RefreshCw size={14} aria-hidden="true" /> Try again</button></div>}
+        {!loading && operatorList.pagination.total > 0 && <div className="local-list-controls"><NameSort value={operatorList.sort} onChange={operatorList.changeSort} /><CollectionPaginationControls pagination={operatorList.pagination} onPage={operatorList.changePage} onLimit={operatorList.changeLimit} /></div>}
         {loading ? <div className="requests-empty" role="status"><span className="request-spinner" />Loading Operator accounts…</div> : filteredOperators.length ? <section className="admin-operators-list" aria-label="Operator accounts">
-          {filteredOperators.map((operator) => <article className="admin-operator-card" key={operator.id}>
+          {operatorList.items.map((operator) => <article className="admin-operator-card" key={operator.id}>
             <header className="admin-operator-card-head"><div className="admin-operator-avatar">{operator.image ? <Image src={operator.image} alt="" fill unoptimized sizes="52px" /> : <span>{initials(operator.name)}</span>}</div><div className="admin-operator-identity"><span className={`admin-operator-status ${operator.isActive ? "active" : "inactive"}`}><i />{operator.isActive ? "Active" : "Inactive"}</span><h2>{operator.name}</h2><p>{operator.email}</p></div><button className="admin-operator-icon-button" type="button" aria-label={`Edit ${operator.name}`} onClick={() => openEdit(operator)}><Pencil size={15} aria-hidden="true" /></button></header>
             <div className="admin-operator-contact"><span><Phone size={14} aria-hidden="true" />{operator.phoneNumber || "No phone number"}</span><span><ClipboardList size={14} aria-hidden="true" />{count(operator.stats?.totalAssignedRequests)} assigned</span></div>
             <div className="admin-operator-metrics"><div><small>Scheduled</small><strong>{count(operator.stats?.scheduledPickups)}</strong></div><div><small>Completed</small><strong>{count(operator.stats?.completedRequests)}</strong></div><div><small>Collected</small><strong>{weight(operator.stats?.totalCollectedWasteKg)}</strong></div></div>
-            <footer className="admin-operator-card-actions"><button type="button" onClick={() => { setSelected(operator); setModal("details"); }}><Eye size={14} aria-hidden="true" /> View details</button><button type="button" disabled={busyId === operator.id} onClick={() => void changeStatus(operator)}>{busyId === operator.id ? <LoaderCircle className="admin-operator-spinner" size={14} /> : <span className={`admin-operator-toggle ${operator.isActive ? "active" : ""}`} />} {operator.isActive ? "Deactivate" : "Activate"}</button><button className="danger" type="button" aria-label={`Delete or deactivate ${operator.name}`} disabled={busyId === operator.id} onClick={() => void removeOperator(operator)}><Trash2 size={15} aria-hidden="true" /></button></footer>
+            <footer className="admin-operator-card-actions"><button type="button" onClick={() => { setSelected(operator); setDetailsLoading(true); setDetailsError(""); setModal("details"); }}><Eye size={14} aria-hidden="true" /> View details</button><button type="button" disabled={busyId === operator.id} onClick={() => void changeStatus(operator)}>{busyId === operator.id ? <LoaderCircle className="admin-operator-spinner" size={14} /> : <span className={`admin-operator-toggle ${operator.isActive ? "active" : ""}`} />} {operator.isActive ? "Deactivate" : "Activate"}</button><button className="danger" type="button" aria-label={`Delete or deactivate ${operator.name}`} disabled={busyId === operator.id} onClick={() => void removeOperator(operator)}><Trash2 size={15} aria-hidden="true" /></button></footer>
           </article>)}
         </section> : <section className="operator-recycling-empty admin-operators-empty"><span><UserRoundCog size={23} aria-hidden="true" /></span><h2>{operators.length ? "No Operators match this filter" : "No Operator accounts yet"}</h2><p>{operators.length ? "Try another search or account status." : "Create an Operator account to assign collection work to your team."}</p>{!operators.length && <button className="admin-operator-primary-button" type="button" onClick={openCreate}><Plus size={15} aria-hidden="true" /> Create operator</button>}</section>}
       </div>
@@ -179,7 +181,7 @@ export function AdminOperators() {
       </form></section></div>}
 
       {modal === "details" && selected && <div className="admin-operator-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) closeModal(); }}><section className="admin-operator-modal admin-operator-details-modal" role="dialog" aria-modal="true" aria-labelledby="admin-operator-details-title"><button className="admin-operator-modal-close" type="button" onClick={closeModal} aria-label="Close"><X size={18} aria-hidden="true" /></button>
-        {detailsLoading ? <div className="requests-empty" role="status"><span className="request-spinner" />Loading assigned work and statistics…</div> : detailsError ? <div className="request-form-error" role="alert">{detailsError}<button type="button" onClick={() => setDetailsReload((value) => value + 1)}>Try again</button></div> : details && <>
+        {detailsLoading ? <div className="requests-empty" role="status"><span className="request-spinner" />Loading assigned work and statistics…</div> : detailsError ? <div className="request-form-error" role="alert">{detailsError}<button type="button" onClick={() => { setDetailsLoading(true); setDetailsError(""); setDetailsReload((value) => value + 1); }}>Try again</button></div> : details && <>
           <div className="admin-operator-details-head"><div className="admin-operator-avatar large">{details.operator.image ? <Image src={details.operator.image} alt="" fill unoptimized sizes="64px" /> : <span>{initials(details.operator.name)}</span>}</div><div><span className={`admin-operator-status ${details.operator.isActive ? "active" : "inactive"}`}><i />{details.operator.isActive ? "Active account" : "Inactive account"}</span><h2 id="admin-operator-details-title">{details.operator.name}</h2><p>{details.operator.email}</p></div></div>
           <div className="admin-operator-details-contact"><span><Phone size={15} aria-hidden="true" />{details.operator.phoneNumber || "No phone number"}</span><span><ShieldCheck size={15} aria-hidden="true" />Operator role</span></div>
           <section className="admin-operator-detail-stats" aria-label="Operator collection statistics"><div><small>Assigned</small><strong>{count(details.operator.stats?.totalAssignedRequests)}</strong></div><div><small>New assigned</small><strong>{count(details.operator.stats?.newAssignedRequests)}</strong></div><div><small>Scheduled</small><strong>{count(details.operator.stats?.scheduledPickups)}</strong></div><div><small>Collected</small><strong>{count(details.operator.stats?.collectedRequests)}</strong></div><div><small>Completed</small><strong>{count(details.operator.stats?.completedRequests)}</strong></div><div><small>Waste collected</small><strong>{weight(details.operator.stats?.totalCollectedWasteKg)}</strong></div><div><small>Waste recycled</small><strong>{weight(details.operator.stats?.totalRecycledWasteKg)}</strong></div></section>
