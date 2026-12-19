@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { Suspense, useState, type ReactNode } from "react";
 import {
@@ -9,6 +10,7 @@ import {
   Truck, Users, X,
 } from "lucide-react";
 import type { PlatformRole } from "@/lib/roles";
+import { authClient } from "@/lib/auth-client";
 
 const navigation = {
   customer: [
@@ -44,9 +46,19 @@ function DashboardSidebarLinksFallback({ role }: { role: PlatformRole }) {
   return <>{navigation[role].map(([label, href, Icon]) => <Link key={href} href={href}><Icon size={17} aria-hidden="true" /><span>{label}</span></Link>)}</>;
 }
 
+function ProfileAvatar({ image, initials, className }: { image?: string | null; initials: string; className: string }) {
+  return image
+    ? <Image className={className} src={image} alt="" width={40} height={40} unoptimized />
+    : <span className={`${className} dashboard-account-initials`} aria-hidden="true">{initials || "U"}</span>;
+}
+
 export function DashboardLayout({ role, children }: { role: PlatformRole; children: ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const links = navigation[role];
+  const { data: session } = authClient.useSession();
+  const user = session?.user as { name?: string | null; email?: string | null; image?: string | null } | undefined;
+  const profileName = user?.name?.trim() || user?.email || "Your account";
+  const profileInitials = profileName.split(/[\s@.]+/).filter(Boolean).slice(0, 2).map((part) => part[0]?.toUpperCase()).join("");
 
   return (
     <div className={`role-dashboard-layout role-${role}`}>
@@ -63,10 +75,14 @@ export function DashboardLayout({ role, children }: { role: PlatformRole; childr
             <DashboardSidebarLinks role={role} onNavigate={() => setMobileOpen(false)} />
           </Suspense>
         </nav>
+        <div className="dashboard-sidebar-account" aria-label="Signed-in profile">
+          <ProfileAvatar image={user?.image} initials={profileInitials} className="dashboard-account-avatar" />
+          <span className="dashboard-account-copy"><strong>{profileName}</strong><small>{role} account</small></span>
+        </div>
         <div className="dashboard-sidebar-foot"><span><Activity size={15} aria-hidden="true" /> Platform is ready</span><small>Thoughtful collection. Cleaner communities.</small></div>
       </aside>
       <div className="dashboard-layout-content">
-        <div className="dashboard-mobile-toolbar"><button onClick={() => setMobileOpen(true)} aria-label="Open dashboard navigation"><Menu size={20} /></button><span><Leaf size={16} aria-hidden="true" /> {workspaceLabels[role]}</span><Link href={links[0][1]} aria-label="Dashboard overview"><ChartNoAxesCombined size={18} /></Link></div>
+        <div className="dashboard-mobile-toolbar"><button onClick={() => setMobileOpen(true)} aria-label="Open dashboard navigation"><Menu size={20} /></button><span><Leaf size={16} aria-hidden="true" /> {workspaceLabels[role]}</span><Link href={links[0][1]} aria-label="Dashboard overview"><ChartNoAxesCombined size={18} /></Link><ProfileAvatar image={user?.image} initials={profileInitials} className="dashboard-toolbar-avatar" /></div>
         {children}
       </div>
     </div>

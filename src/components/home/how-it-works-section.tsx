@@ -43,7 +43,7 @@ export function HowItWorksSection() {
             <li className="process-step" key={title}>
               <span className="process-step-number">0{index + 1}</span>
               <span className="process-step-icon"><Icon size={22} strokeWidth={1.7} aria-hidden="true" /></span>
-              <h3>{title}</h3>
+              <h3>{index === 0 ? <>Submit a collection<br />request</> : title}</h3>
               <p>{description}</p>
             </li>
           ))}

@@ -34,9 +34,9 @@ export default function Footer() {
 
         <div className="footer-columns">
           <div className="footer-brand-column">
-            <Link href="/#home" className="footer-brand-lockup" aria-label="Greenloop home">
-              <Image src="/greenloop-mark.svg" alt="" width={43} height={43} />
-              <span>Greenloop<span>.</span></span>
+            <Link href="/#home" className="footer-brand-lockup" aria-label="Wastoria home">
+              <Image src="/image/brand_logo.jpeg" alt="" width={43} height={43} />
+              <span>Wastoria<span>.</span></span>
             </Link>
             <p className="footer-description">
               Smart local pickups and careful sorting keep useful materials in circulation and neighborhoods a little cleaner.
