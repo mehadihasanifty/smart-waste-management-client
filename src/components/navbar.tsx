@@ -15,6 +15,7 @@ const publicLinks = [
   { label: "About us", href: "/#about" },
   { label: "Services", href: "/services" },
   { label: "Categories", href: "/waste-categories" },
+  { label: "Assistant", href: "/assistant" },
 ];
 
 export function SiteNavbar() {
