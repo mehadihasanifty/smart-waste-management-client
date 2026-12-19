@@ -172,6 +172,117 @@
 @media (prefers-reduced-motion: reduce) {
   .dashboard-sidebar-nav a,.dashboard-sidebar,.confirm-dialog-backdrop,.confirm-dialog { animation: none !important; transition: none !important; }
 }
+
+/* Site-wide motion polish; these rules animate existing UI without changing layout or behavior. */
+.brand-mark-wrap { animation: logo-ring 4.8s ease-in-out infinite; }
+.hero-copy > * { animation: content-rise-in .62s cubic-bezier(.2,.75,.25,1) both; }
+.hero-copy > :nth-child(1) { animation-delay: .08s; }
+.hero-copy > :nth-child(2) { animation-delay: .15s; }
+.hero-copy > :nth-child(3) { animation-delay: .22s; }
+.hero-copy > :nth-child(4) { animation-delay: .29s; }
+.hero-copy > :nth-child(5) { animation-delay: .36s; }
+.hero-art { animation: hero-art-arrive .85s cubic-bezier(.2,.75,.25,1) .12s both; }
+.scroll-cue { animation: cue-float 2.8s ease-in-out infinite; }
+.auth-page,.dashboard-layout-content > .dashboard-page,.services-page,.waste-categories-page { animation: page-arrive .42s cubic-bezier(.2,.75,.25,1) both; }
+.navbar-actions .dashboard-link,.navbar-actions .profile-menu,.navbar-actions .login-link,.navbar-actions .register-link { animation: auth-control-arrive .32s cubic-bezier(.2,.75,.25,1) both; }
+.profile-menu[open] .profile-dropdown { transform-origin: top right; animation: menu-arrive .18s cubic-bezier(.2,.75,.25,1) both; }
+.notification-panel { transform-origin: top right; animation: menu-arrive .2s cubic-bezier(.2,.75,.25,1) both; }
+.notification-item { animation: content-rise-in .24s ease-out both; }
+.notification-item:nth-child(2) { animation-delay: .025s; }
+.notification-item:nth-child(3) { animation-delay: .05s; }
+.notification-item:nth-child(4) { animation-delay: .075s; }
+.notification-item:nth-child(5) { animation-delay: .1s; }
+.button-primary,.button-quiet,.register-link,.login-link,.dashboard-link,.admin-category-card-actions button,.operator-submit-button,.admin-area-primary-button { transition: transform .2s ease,box-shadow .2s ease,filter .2s ease; }
+.button-primary:hover,.register-link:hover,.dashboard-link:hover,.operator-submit-button:hover,.admin-area-primary-button:hover { transform: translateY(-2px); filter: saturate(1.06); box-shadow: 0 10px 25px rgb(36 89 56 / 16%); }
+.button-primary:active,.register-link:active,.dashboard-link:active,.operator-submit-button:active,.admin-area-primary-button:active { transform: translateY(0) scale(.985); }
+.waste-category-card,.customer-stat-card,.operator-stat-card,.admin-stat-card,.payment-record-card,.admin-area-card,.operator-workflow-card,.admin-request-review-card { transition: transform .22s ease,border-color .22s ease,box-shadow .22s ease; }
+.waste-category-card:hover,.customer-stat-card:hover,.operator-stat-card:hover,.admin-stat-card:hover,.payment-record-card:hover,.admin-area-card:hover,.operator-workflow-card:hover,.admin-request-review-card:hover { transform: translateY(-3px); border-color: #d6e5d3; box-shadow: 0 14px 30px rgb(36 69 43 / 8%); }
+.dashboard-sidebar-logo { animation: logo-soft-glow 5.5s ease-in-out infinite; }
+.dashboard-sidebar-nav a:active { transform: scale(.985); }
+.dashboard-mobile-toolbar > button:active,.dashboard-mobile-toolbar > a:active { transform: scale(.94); }
+.dashboard-data-table tbody tr { transition: background-color .18s ease; }
+.confirm-dialog-icon { animation: icon-pop .32s cubic-bezier(.2,.75,.25,1) both; }
+
+@keyframes logo-ring { 0%,100% { box-shadow: 0 6px 15px rgb(26 85 57 / 15%); } 50% { box-shadow: 0 8px 22px rgb(49 133 82 / 36%); } }
+@keyframes logo-soft-glow { 0%,100% { box-shadow: 0 7px 15px #246b4b2b; } 50% { box-shadow: 0 8px 23px #45a66b4d; } }
+@keyframes content-rise-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes hero-art-arrive { from { opacity: 0; transform: translateX(15px) scale(.985); } to { opacity: 1; transform: translateX(0) scale(1); } }
+@keyframes page-arrive { from { opacity: 0; } to { opacity: 1; } }
+@keyframes auth-control-arrive { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes menu-arrive { from { opacity: 0; transform: translateY(-6px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes cue-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(4px); } }
+@keyframes icon-pop { from { opacity: .5; transform: scale(.8) rotate(-8deg); } to { opacity: 1; transform: scale(1) rotate(0); } }
+
+@supports (animation-timeline: view()) {
+  .home-info-section,.awareness-section,.audience-section,.preparation-section,.category-section,.services-hero,.waste-categories-hero,.process-section,.site-footer { animation: section-reveal linear both; animation-timeline: view(); animation-range: entry 0% entry 28%; }
+  .why-card,.process-step,.waste-category-card,.audience-card,.admin-category-card { animation: section-reveal linear both; animation-timeline: view(); animation-range: entry 0% entry 32%; }
+  .why-card:nth-child(2),.process-step:nth-child(2),.waste-category-card:nth-child(2),.audience-card:nth-child(2),.admin-category-card:nth-child(2) { animation-range: entry 0% entry 38%; }
+  .why-card:nth-child(3),.process-step:nth-child(3),.waste-category-card:nth-child(3),.audience-card:nth-child(3),.admin-category-card:nth-child(3) { animation-range: entry 0% entry 44%; }
+}
+@keyframes section-reveal { from { opacity: .32; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  *,*::before,*::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+/* Extend motion coverage across the existing public pages, auth forms and every workspace. */
+main { animation: page-arrive .4s cubic-bezier(.2,.75,.25,1) both; }
+.hero-banner-image { animation: hero-photo-drift 18s ease-in-out infinite alternate; transform-origin: center; }
+.hero-art { isolation: isolate; }
+.hero-art::before,.hero-art::after { position: absolute; z-index: 1; inset: 0; content: ""; pointer-events: none; }
+.hero-art::before { background: linear-gradient(115deg,transparent 28%,rgb(255 255 255 / 11%) 48%,transparent 66%); transform: translateX(-125%); animation: hero-light-sweep 8s ease-in-out 1.2s infinite; }
+.hero-art::after { inset: auto 12% 8% auto; width: 27%; height: 1px; background: linear-gradient(90deg,transparent,rgb(236 255 223 / 70%),transparent); box-shadow: 0 0 18px rgb(220 255 210 / 65%); animation: hero-line-drift 5s ease-in-out infinite; }
+.services-hero-copy > *,.waste-categories-hero > *,.waste-catalog-heading > * { animation: content-rise-in .55s cubic-bezier(.2,.75,.25,1) both; }
+.services-hero-copy > :nth-child(2),.waste-categories-hero > :nth-child(2),.waste-catalog-heading > :nth-child(2) { animation-delay: .08s; }
+.services-hero-copy > :nth-child(3),.waste-categories-hero > :nth-child(3),.waste-catalog-heading > :nth-child(3) { animation-delay: .15s; }
+.services-hero-visual { animation: hero-art-arrive .8s cubic-bezier(.2,.75,.25,1) .12s both; }
+.services-visual-orbit-one { animation: orbit-breathe 7s ease-in-out infinite; }
+.services-visual-orbit-two { animation: orbit-breathe 9s ease-in-out -2s infinite reverse; }
+.services-visual-chip-top { animation: chip-float 4.8s ease-in-out infinite; }
+.services-visual-chip-bottom { animation: chip-float 5.6s ease-in-out -1.6s infinite reverse; }
+.category-placeholder-leaf { animation: leaf-sway 4s ease-in-out infinite; transform-origin: bottom center; }
+.auth-card { animation: auth-card-arrive .58s cubic-bezier(.2,.75,.25,1) both; }
+.auth-story { animation: auth-story-arrive .8s cubic-bezier(.2,.75,.25,1) both; }
+.auth-content-head,.registration-role-picker,.registration-avatar-picker,.auth-form,.auth-divider,.google-auth-button { animation: content-rise-in .42s ease-out both; }
+.auth-content-head { animation-delay: .08s; }
+.registration-role-picker { animation-delay: .13s; }
+.registration-avatar-picker { animation-delay: .18s; }
+.auth-form { animation-delay: .16s; }
+.auth-divider { animation-delay: .22s; }
+.google-auth-button { animation-delay: .26s; }
+.auth-submit-button,.google-auth-button,.registration-role-card,.registration-avatar-action,.password-visibility { transition: transform .2s ease,box-shadow .2s ease,filter .2s ease; }
+.auth-submit-button:hover,.google-auth-button:hover,.registration-role-card:hover,.registration-avatar-action:hover { transform: translateY(-2px); box-shadow: 0 9px 22px rgb(36 89 56 / 13%); }
+.auth-submit-button:active,.google-auth-button:active,.registration-role-card:active,.registration-avatar-action:active { transform: scale(.985); }
+.services-visual-chip,.services-visual-orbit,.hero-banner-image { will-change: transform; }
+.waste-category-card,.why-card,.audience-card,.process-step,.recycling-habit,.customer-panel,.customer-stat-card,.customer-request-row,.request-list-card,.request-detail-card,.request-timeline-card,.request-cancel-card,.request-form-panel,.request-review-card,.request-success-card,.payment-record-card,.profile-card,.operator-stat-card,.operator-chart-frame,.operator-pie-frame,.operator-assigned-card,.operator-workflow-card,.admin-stat-card,.admin-category-card,.admin-operator-card,.admin-area-card,.admin-request-count-card,.admin-managed-request-card,.admin-request-review-card,.admin-request-actions-panel,.dashboard-welcome-card,.waste-dialog-card,.notification-panel,article[class*="card"] { transition: transform .22s ease,border-color .22s ease,box-shadow .22s ease,filter .22s ease; }
+.operator-assigned-card:hover,.customer-panel:hover,.customer-request-row:hover,.request-list-card:hover,.request-detail-card:hover,.request-timeline-card:hover,.request-form-panel:hover,.request-review-card:hover,.request-success-card:hover,.profile-card:hover,.operator-chart-frame:hover,.operator-pie-frame:hover,.admin-managed-request-card:hover,.admin-request-actions-panel:hover,.dashboard-welcome-card:hover { transform: translateY(-3px); box-shadow: 0 15px 32px rgb(36 69 43 / 8%); }
+.dashboard-data-table tbody tr:hover { transform: translateX(2px); }
+.waste-details-button:hover,.waste-request-link:hover,.waste-category-more:hover,.audience-card-link:hover,.services-process-link:hover,.request-back-link:hover,.customer-browse-link:hover { transform: translateX(3px); }
+.notification-trigger:hover,.profile-trigger:hover,.dropdown-item:hover,.mobile-menu-button:hover { transform: translateY(-1px); }
+.registration-avatar-dropzone:hover,.profile-image-picker:hover { box-shadow: 0 10px 26px rgb(36 89 56 / 9%); }
+
+@supports (animation-timeline: view()) {
+  .waste-catalog-section,.process-section,.why-section,.awareness-section,.audience-section,.preparation-section,.category-section,.services-hero,.waste-categories-hero,.site-footer,.customer-dashboard-columns,.operator-chart-grid,.admin-chart-grid { animation: section-reveal linear both; animation-timeline: view(); animation-range: entry 0% entry 30%; }
+  .waste-category-card,.why-card,.audience-card,.process-step,.recycling-habit,.customer-stat-card,.customer-panel,.operator-stat-card,.operator-chart-frame,.operator-pie-frame,.operator-assigned-card,.operator-workflow-card,.admin-stat-card,.admin-category-card,.admin-operator-card,.admin-area-card,.payment-record-card,.request-detail-card,.request-timeline-card,.request-form-panel,.profile-card,.dashboard-welcome-card,article[class*="card"] { animation: card-reveal linear both; animation-timeline: view(); animation-range: entry 0% entry 35%; }
+  .waste-category-card:nth-child(even),.why-card:nth-child(even),.audience-card:nth-child(even),.process-step:nth-child(even),.recycling-habit:nth-child(even),.admin-category-card:nth-child(even),.admin-operator-card:nth-child(even),.admin-area-card:nth-child(even) { animation-range: entry 0% entry 43%; }
+}
+@keyframes hero-photo-drift { from { transform: scale(1.015) translateX(.15%); } to { transform: scale(1.045) translateX(-.8%); } }
+@keyframes hero-light-sweep { 0%,18% { transform: translateX(-125%); opacity: 0; } 32% { opacity: 1; } 58%,100% { transform: translateX(125%); opacity: 0; } }
+@keyframes hero-line-drift { 0%,100% { opacity: .38; transform: translateX(-5px) scaleX(.8); } 50% { opacity: .9; transform: translateX(5px) scaleX(1.12); } }
+@keyframes orbit-breathe { 0%,100% { opacity: .55; } 50% { opacity: 1; } }
+@keyframes chip-float { 0%,100% { translate: 0 0; } 50% { translate: 0 -7px; } }
+@keyframes leaf-sway { 0%,100% { rotate: -21deg; } 50% { rotate: -12deg; } }
+@keyframes auth-card-arrive { from { opacity: 0; transform: translateY(18px) scale(.99); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes auth-story-arrive { from { opacity: .75; background-position: center 54%; } to { opacity: 1; background-position: center; } }
+@keyframes card-reveal { from { opacity: .25; } to { opacity: 1; } }
+@media (hover: hover) and (pointer: fine) {
+  .waste-category-card:hover,.why-card:hover,.audience-card:hover,.process-step:hover,.recycling-habit:hover,.customer-stat-card:hover,.operator-stat-card:hover,.admin-stat-card:hover,.payment-record-card:hover,.operator-assigned-card:hover,.operator-workflow-card:hover,.admin-category-card:hover,.admin-operator-card:hover,.admin-area-card:hover,.request-detail-card:hover,.request-timeline-card:hover,.request-form-panel:hover,.request-review-card:hover,.profile-card:hover,.dashboard-welcome-card:hover,article[class*="card"]:hover { transform: translateY(-5px); box-shadow: 0 18px 38px rgb(36 69 43 / 11%); }
+  .waste-category-card:hover img,.admin-category-card:hover img,.waste-dialog-image img { transition: transform .45s cubic-bezier(.2,.75,.25,1); }
+  .waste-category-card:hover img,.admin-category-card:hover img { transform: scale(1.045); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-banner-image,.hero-art::before,.hero-art::after,.services-visual-orbit,.services-visual-chip,.category-placeholder-leaf,.brand-mark-wrap,.dashboard-sidebar-logo { animation: none !important; }
+  .services-visual-chip,.services-visual-orbit,.hero-banner-image { will-change: auto; }
+}
 .local-list-controls {
   display: flex;
   align-items: center;
@@ -186,4 +297,46 @@
   background: white;
   color: #285e43;
   font: inherit;
+}
+
+/* Final motion pass: polished entrance, scroll reveals, and tactile interactions. */
+main { animation-name: page-arrive-premium; animation-duration: .58s; }
+.hero-copy > * { animation-duration: .72s; }
+.hero-copy > :nth-child(2) { animation-delay: .13s; }
+.hero-copy > :nth-child(3) { animation-delay: .22s; }
+.hero-copy > :nth-child(4) { animation-delay: .31s; }
+.hero-copy > :nth-child(5) { animation-delay: .4s; }
+.hero-banner-image { animation-name: hero-photo-drift-premium; animation-duration: 22s; }
+.brand-mark-wrap { animation-name: logo-ring-premium; animation-duration: 5.8s; }
+.dashboard-sidebar-logo { animation-duration: 6.2s; }
+.auth-card { animation-name: auth-card-arrive-premium; animation-duration: .72s; }
+.auth-story { animation-duration: 1s; }
+.auth-content-head,.registration-role-picker,.registration-avatar-picker,.auth-form,.auth-divider,.google-auth-button { animation-duration: .55s; }
+.auth-submit-button,.google-auth-button,.registration-role-card,.registration-avatar-action,.password-visibility,.button-primary,.button-quiet,.register-link,.login-link,.dashboard-link,.waste-details-button,.waste-request-link,.waste-category-more,.audience-card-link,.services-process-link,.request-back-link,.customer-browse-link,.dashboard-sidebar-nav a,.dashboard-mobile-toolbar > button,.dashboard-mobile-toolbar > a { transition-timing-function: cubic-bezier(.2,.8,.2,1); }
+.dashboard-data-table tbody tr { transition: background-color .2s ease,transform .24s cubic-bezier(.2,.8,.2,1),box-shadow .24s ease; }
+.admin-request-badge,.request-status-badge,.recycling-processing-badge { animation: badge-arrive .38s cubic-bezier(.2,.8,.2,1) both; }
+.process-step-icon,.why-card-top > svg,.audience-card-icon,.recycling-habit-icon,.dashboard-welcome-icon { transition: transform .35s cubic-bezier(.2,.8,.2,1),color .25s ease; }
+.process-step:hover .process-step-icon,.why-card:hover .why-card-top > svg,.audience-card:hover .audience-card-icon,.recycling-habit:hover .recycling-habit-icon { transform: translateY(-3px) rotate(-5deg); }
+.dashboard-card-decoration { animation: decoration-drift 7s ease-in-out infinite; transform-origin: center; }
+.notification-count { animation: notification-pop .34s cubic-bezier(.2,.8,.2,1) both; }
+.request-stepper-step,.request-review-card,.admin-request-review-card,.admin-category-card,.admin-operator-card,.admin-area-card,.operator-assigned-card,.operator-recycling-card,.operator-workflow-card,.customer-request-row,.payment-record-card,.profile-card,.dashboard-welcome-card,article[class*="card"] { transition-property: transform,translate,scale,border-color,box-shadow,filter; transition-duration: .28s; transition-timing-function: cubic-bezier(.2,.8,.2,1); }
+.request-stepper-step:active,.dashboard-table-action:active,.request-view-link:active,.waste-category-more:active,.audience-card-link:active { transform: scale(.98); }
+@keyframes page-arrive-premium { from { opacity: 0; translate: 0 9px; } to { opacity: 1; translate: 0 0; } }
+@keyframes auth-card-arrive-premium { from { opacity: 0; translate: 0 20px; scale: .985; } to { opacity: 1; translate: 0 0; scale: 1; } }
+@keyframes hero-photo-drift-premium { 0% { transform: scale(1.018) translate3d(.25%,0,0); } 50% { transform: scale(1.035) translate3d(-.35%,-.25%,0); } 100% { transform: scale(1.05) translate3d(-.75%,0,0); } }
+@keyframes logo-ring-premium { 0%,100% { box-shadow: 0 5px 14px rgb(26 85 57 / 14%); } 50% { box-shadow: 0 8px 24px rgb(49 133 82 / 39%); } }
+@keyframes badge-arrive { from { opacity: .5; scale: .92; } to { opacity: 1; scale: 1; } }
+@keyframes decoration-drift { 0%,100% { translate: 0 0; rotate: 0deg; opacity: .8; } 50% { translate: 0 -6px; rotate: 3deg; opacity: 1; } }
+@keyframes notification-pop { 0% { scale: .7; } 72% { scale: 1.12; } 100% { scale: 1; } }
+@supports (animation-timeline: view()) {
+  .home-info-section,.awareness-section,.audience-section,.preparation-section,.category-section,.services-hero,.waste-categories-hero,.waste-catalog-section,.process-section,.site-footer,.customer-dashboard-columns,.operator-chart-grid,.admin-chart-grid { animation-name: section-reveal-premium; animation-duration: 1ms; animation-timeline: view(); animation-range: entry 0% entry 34%; }
+  .why-card,.process-step,.waste-category-card,.audience-card,.recycling-habit,.customer-stat-card,.customer-panel,.operator-stat-card,.operator-chart-frame,.operator-pie-frame,.operator-assigned-card,.operator-workflow-card,.admin-stat-card,.admin-category-card,.admin-operator-card,.admin-area-card,.payment-record-card,.request-detail-card,.request-timeline-card,.request-form-panel,.profile-card,.dashboard-welcome-card,article[class*="card"] { animation-name: card-reveal-premium; animation-duration: 1ms; animation-timeline: view(); animation-range: entry 0% entry 38%; }
+  .why-card:nth-child(2),.process-step:nth-child(2),.waste-category-card:nth-child(2),.audience-card:nth-child(2),.recycling-habit:nth-child(2),.admin-category-card:nth-child(2),.admin-operator-card:nth-child(2),.admin-area-card:nth-child(2) { animation-range: entry 0% entry 45%; }
+  .why-card:nth-child(3),.process-step:nth-child(3),.waste-category-card:nth-child(3),.audience-card:nth-child(3),.admin-category-card:nth-child(3),.admin-operator-card:nth-child(3),.admin-area-card:nth-child(3) { animation-range: entry 0% entry 52%; }
+}
+@keyframes section-reveal-premium { from { opacity: .18; translate: 0 22px; } to { opacity: 1; translate: 0 0; } }
+@keyframes card-reveal-premium { from { opacity: .12; translate: 0 24px; scale: .985; } to { opacity: 1; translate: 0 0; scale: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  main,.hero-copy > *,.hero-banner-image,.brand-mark-wrap,.dashboard-sidebar-logo,.auth-card,.auth-story,.auth-content-head,.registration-role-picker,.registration-avatar-picker,.auth-form,.auth-divider,.google-auth-button,.admin-request-badge,.request-status-badge,.recycling-processing-badge,.dashboard-card-decoration,.notification-count { animation: none !important; }
+  .process-step-icon,.why-card-top > svg,.audience-card-icon,.recycling-habit-icon,.dashboard-welcome-icon,.request-stepper-step,.dashboard-table-action,.request-view-link,.waste-category-more,.audience-card-link { transition: none !important; }
 }
