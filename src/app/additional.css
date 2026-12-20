@@ -109,6 +109,10 @@
 .role-admin .dashboard-sidebar-nav a.active > svg:first-child { transform: scale(1.08); transition: transform .2s ease; }
 .role-admin .dashboard-account-copy small { font-size: 10px; font-weight: 600; }
 .role-admin .dashboard-sidebar-foot small { font-size: 11px; font-weight: 600; }
+.role-customer .dashboard-sidebar-nav a { font-size: 13px; font-weight: 650; }
+.role-customer .dashboard-account-copy small { font-weight: 650; }
+.role-customer .dashboard-sidebar-foot span { font-weight: 700; }
+.role-customer .dashboard-sidebar-foot small { font-weight: 650; }
 .dashboard-account-avatar,.dashboard-toolbar-avatar { display: block; width: 40px; height: 40px; flex: 0 0 auto; overflow: hidden; border: 1px solid #d9e6d6; border-radius: 50%; background: #eaf2e6; color: #286548; object-fit: cover; }
 .dashboard-account-initials { display: grid; place-items: center; font-size: 12px; font-weight: 750; }
 .dashboard-account-copy { display: grid; min-width: 0; gap: 3px; }
