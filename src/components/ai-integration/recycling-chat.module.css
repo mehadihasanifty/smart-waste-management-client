@@ -164,6 +164,27 @@
 @keyframes assistant-message-in { from { opacity: 0; transform: translateY(7px) scale(.99); } to { opacity: 1; transform: translateY(0) scale(1); } }
 @keyframes assistant-avatar-in { from { opacity: .6; transform: scale(.84); } to { opacity: 1; transform: scale(1); } }
 @keyframes assistant-pulse { from { opacity: .65; } to { opacity: 1; } }
+.messageContent { min-width: 0; display: grid; justify-items: start; gap: 5px; }
+.user .messageContent { justify-items: end; }
+.messageActions { display: flex; gap: 4px; padding: 1px 3px; opacity: .72; transition: opacity .18s ease; }
+.message:hover .messageActions,.message:focus-within .messageActions { opacity: 1; }
+.messageActions button { display: inline-flex; align-items: center; gap: 5px; min-height: 28px; padding: 0 8px; border: 1px solid transparent; border-radius: 8px; color: #5b7061; background: transparent; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; transition: background .18s ease,color .18s ease,transform .18s ease; }
+.messageActions button:hover { color: #245b40; background: #eaf3e8; transform: translateY(-1px); }
+.messageActions button:disabled { opacity: .45; cursor: not-allowed; }
+.panel { border-radius: 26px; box-shadow: 0 20px 60px #1b492016; }
+.header { background: linear-gradient(110deg,#eff7ed,#f8fbf6); }
+.botIcon { color: #fff; background: linear-gradient(145deg,#55a879,#236346); box-shadow: 0 8px 20px #286b4926; }
+.messages { scroll-behavior: smooth; }
+.bubble { box-shadow: 0 6px 18px #193c2d0a; }
+.user .bubble { box-shadow: 0 8px 20px #245b4020; }
+.inputRow textarea { transition: border-color .18s ease,box-shadow .18s ease; }
+.inputRow textarea:focus { border-color: #6c9c73; box-shadow: 0 0 0 4px #5b8b531c; }
+.inputRow button:not(:disabled) { background: linear-gradient(135deg,#2d7650,#20583d); box-shadow: 0 8px 18px #245b4024; }
+.messageContent { animation: assistant-message-in .28s cubic-bezier(.2,.75,.25,1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .messageContent { animation: none; }
+  .messageActions button,.messageActions { transition: none; }
+}
 @media (max-width: 600px) {
   .page { width: calc(100% - 24px); padding: 36px 0 48px; }
   .header, .messages, .composer { padding: 14px; }
@@ -174,8 +195,56 @@
   .reset { font-size: 12px; padding: 7px; }
   .bubble { max-width: 86%; }
   .inputRow button { padding: 9px; }
+  .messageActions { opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
   .spinner,.page,.panel,.welcome,.message,.avatar,.loading,.error { animation: none; }
   .suggestions button,.reset,.inputRow button { transition: none; }
+}
+.page { width: min(1160px,calc(100% - 40px)); }
+.intro { position: relative; max-width: 760px; margin-bottom: 34px; }
+.kicker { padding: 8px 12px; border: 1px solid #dce9dc; border-radius: 999px; background: #f5faf3; box-shadow: 0 5px 16px #245b400c; }
+.intro h1 { margin: 15px 0 9px; font-weight: 650; letter-spacing: -.06em; }
+.intro p { max-width: 650px; color: #607467; line-height: 1.65; }
+.panel { border-color: #d5e4d7; border-radius: 28px; box-shadow: 0 24px 70px #193c2d14,0 3px 12px #193c2d08; }
+.header { min-height: 86px; padding: 19px 26px; background: linear-gradient(115deg,#eef7ec 0%,#f8fbf7 68%,#fff 100%); }
+.botIcon { border: 1px solid #ffffff8a; border-radius: 16px; }
+.header h2 { font-size: 19px; font-weight: 700; letter-spacing: -.025em; }
+.header p { color: #63776a; font-size: 13px; }
+.reset { min-height: 38px; padding: 0 13px; border-color: #d5e4d7; font: inherit; font-size: 12px; font-weight: 650; }
+.messages { height: clamp(380px,55vh,640px); padding: clamp(18px,4vw,38px); background: radial-gradient(ellipse at 50% 0%,#f0f7ed 0%,transparent 47%),linear-gradient(145deg,#fff,#f8fbf7); }
+.welcome { width: min(720px,100%); min-height: 100%; margin: 0 auto; padding: 20px 0; }
+.welcome > svg { width: 56px; height: 56px; padding: 14px; border: 1px solid #dce9dc; border-radius: 19px; color: #2b704c; background: #fff; box-shadow: 0 11px 28px #245b4014; }
+.welcome h3 { margin-top: 4px; font-size: clamp(22px,3vw,28px); font-weight: 700; letter-spacing: -.04em; }
+.welcome p { color: #65786a; }
+.suggestions { max-width: 680px; }
+.suggestions button { border-color: #dce7dc; border-radius: 14px; padding: 11px 15px; color: #365e43; background: #ffffffdc; box-shadow: 0 4px 12px #193c2d08; }
+.message { gap: 12px; margin-bottom: 22px; }
+.avatar { width: 38px; height: 38px; border: 1px solid #dce9dc; background: #fff; box-shadow: 0 4px 12px #193c2d0b; }
+.message:not(.user) .avatar { color: #fff; border-color: transparent; background: linear-gradient(145deg,#55a879,#236346); }
+.bubble { padding: 14px 17px; border-color: #dce8dc; border-radius: 5px 19px 19px 19px; background: #fff; box-shadow: 0 8px 22px #193c2d0a; }
+.bubble strong { color: #38714d; font-size: 12px; }
+.bubble p { font-size: 15px; line-height: 1.72; }
+.user .bubble { border-radius: 19px 5px 19px 19px; background: linear-gradient(140deg,#2d7650,#20583d); }
+.messageActions { padding: 2px 4px; }
+.messageActions button { min-height: 30px; color: #6b7d70; }
+.composer { padding: 17px 24px 19px; background: linear-gradient(180deg,#fff,#fbfdfb); }
+.composer label { color: #345440; font-size: 13px; font-weight: 700; }
+.inputRow { gap: 12px; padding: 7px; border: 1px solid #dce8dc; border-radius: 17px; background: #fff; box-shadow: 0 8px 22px #193c2d0a; }
+.inputRow textarea { min-height: 54px; border: 0; padding: 10px 12px; resize: vertical; }
+.inputRow textarea:focus { box-shadow: none; }
+.inputRow:focus-within { border-color: #8eb496; box-shadow: 0 0 0 4px #5b8b5317,0 8px 22px #193c2d0a; }
+.inputRow button { align-self: flex-end; min-height: 42px; padding: 0 17px; border-radius: 12px; }
+.note { color: #718276; font-size: 12px; }
+@media (max-width: 600px) {
+  .page { width: calc(100% - 24px); }
+  .intro { margin-bottom: 23px; }
+  .intro p { font-size: 15px; }
+  .header { min-height: 72px; }
+  .messages { height: 55vh; min-height: 350px; }
+  .welcome h3 { font-size: 22px; }
+  .suggestions { justify-content: stretch; }
+  .suggestions button { width: 100%; text-align: left; }
+  .inputRow { align-items: flex-end; }
+  .inputRow button { min-height: 40px; }
 }

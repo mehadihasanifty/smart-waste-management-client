@@ -4,7 +4,7 @@ import Footer from "@/components/footer";
 import { WasteCategoryCatalog } from "@/components/waste-categories/waste-category-catalog";
 
 export const metadata: Metadata = {
-  title: "Waste Categories | Greenloop",
+  title: "Waste Categories | Wastoria",
   description: "Browse active waste collection categories, accepted materials, and available per-kilogram prices.",
 };
 

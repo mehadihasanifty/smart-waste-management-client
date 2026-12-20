@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Bot, Leaf, LoaderCircle, MessageCircle, RotateCcw, Send, UserRound } from "lucide-react";
+import { Bot, Check, Copy, Leaf, LoaderCircle, MessageCircle, Pencil, RotateCcw, Send, UserRound } from "lucide-react";
 import { apiOrigin } from "@/lib/api-url";
 import styles from "./recycling-chat.module.css";
 
@@ -21,6 +21,8 @@ export function RecyclingChat() {
   const [draft, setDraft] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
+  const [editingIndex, setEditingIndex] = useState<number | null>(null);
   const controller = useRef<AbortController | null>(null);
   const messageList = useRef<HTMLDivElement>(null);
 
@@ -67,8 +69,10 @@ export function RecyclingChat() {
   function send(text: string) {
     const clean = text.trim();
     if (!clean || loading || error) return;
-    const history: Message[] = [...messages, { role: "user", text: clean }];
+    const base = editingIndex === null ? messages : messages.slice(0, editingIndex);
+    const history: Message[] = [...base, { role: "user", text: clean }];
     setMessages(history);
+    setEditingIndex(null);
     setDraft("");
     void requestReply(history);
   }
@@ -83,6 +87,27 @@ export function RecyclingChat() {
     setMessages([]);
     setDraft("");
     setError("");
+    setEditingIndex(null);
+  }
+
+  function editMessage(index: number) {
+    const message = messages[index];
+    if (!message || message.role !== "user" || loading) return;
+    setDraft(message.text);
+    setEditingIndex(index);
+    setMessages(messages.slice(0, index));
+    setError("");
+    document.getElementById("recycling-question")?.focus();
+  }
+
+  async function copyMessage(text: string, index: number) {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedIndex(index);
+      window.setTimeout(() => setCopiedIndex((current) => current === index ? null : current), 1600);
+    } catch {
+      setError("Could not copy this message. Please select and copy it manually.");
+    }
   }
 
   function discardFailedMessage() {
@@ -129,9 +154,15 @@ export function RecyclingChat() {
               <span className={styles.avatar} aria-hidden="true">
                 {message.role === "user" ? <UserRound size={17} /> : <Bot size={17} />}
               </span>
+              <div className={styles.messageContent}>
               <div className={styles.bubble}>
                 <strong>{message.role === "user" ? "You" : "Wastoria Assistant"}</strong>
                 <p>{message.text}</p>
+              </div>
+              <div className={styles.messageActions}>
+                {message.role === "user" && <button type="button" onClick={() => editMessage(index)} disabled={loading} aria-label="Edit message"><Pencil size={14} /> Edit</button>}
+                <button type="button" onClick={() => void copyMessage(message.text, index)} aria-label="Copy message">{copiedIndex === index ? <Check size={14} /> : <Copy size={14} />}{copiedIndex === index ? "Copied" : "Copy"}</button>
+              </div>
               </div>
             </div>
           ))}
@@ -145,7 +176,7 @@ export function RecyclingChat() {
           )}
         </div>
         <form className={styles.composer} onSubmit={submit}>
-          <label htmlFor="recycling-question">Your question</label>
+          <label htmlFor="recycling-question">{editingIndex === null ? "Your question" : "Edit your message"}</label>
           <div className={styles.inputRow}>
             <textarea id="recycling-question" value={draft} onChange={(event) => setDraft(event.target.value)}
               placeholder="Ask about waste or recycling…" maxLength={2000} rows={2} disabled={loading || !!error} />

@@ -5,8 +5,8 @@ import Footer from "@/components/footer";
 import { WasteCategorySection } from "@/components/home/waste-category-section";
 
 export const metadata: Metadata = {
-  title: "Our Services | Greenloop",
-  description: "Explore Greenloop's active waste collection categories and request a pickup.",
+  title: "Our Services | Wastoria",
+  description: "Explore Wastoria's active waste collection categories and request a pickup.",
 };
 
 export default function ServicesPage() {
