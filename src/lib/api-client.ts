@@ -1,11 +1,7 @@
 import { apiOrigin } from "@/lib/api-url";
 
-const authBaseUrl = (
-  process.env.NEXT_PUBLIC_AUTH_URL ?? `${apiOrigin}/api/auth`
-).replace(/\/+$/, "");
-
 export async function getAccessToken(): Promise<string> {
-  const response = await fetch(`${authBaseUrl}/token`, {
+  const response = await fetch("/api/auth/token", {
     method: "GET",
     credentials: "include",
     cache: "no-store",
