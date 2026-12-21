@@ -1993,3 +1993,57 @@ button { font: inherit; }
 .admin-category-page .admin-category-image-or,
 .admin-category-page .admin-category-status-toggle small,
 .admin-category-page .admin-category-empty > p { color: #637467; font-size: 10px; font-weight: 550; }
+
+/* Dashboard supporting copy: a small, consistent legibility pass for captions
+   that were still below the readable size used by the already-tuned cards. */
+.customer-dashboard-page .customer-panel-heading > div > span { font-size: 10px; }
+.customer-dashboard-page .customer-request-main > span { font-size: 11px; font-weight: 600; }
+.customer-dashboard-page .customer-request-meta small { font-size: 10px; font-weight: 600; }
+.customer-dashboard-page .customer-empty-state p { font-size: 12px; font-weight: 600; }
+
+.requests-page .request-list-label { font-size: 10px; }
+.requests-page .request-list-card-info span,
+.request-detail-page .request-detail-category > div > span { font-size: 11px; font-weight: 600; }
+.request-detail-page .request-timeline li p,
+.request-detail-page .request-timeline li small { font-size: 10px; font-weight: 600; }
+.request-detail-page .request-detail-category-heading p,
+.request-detail-page .request-detail-facts dt { font-size: 11px; font-weight: 600; }
+.request-detail-page .request-detail-total-weight,
+.request-detail-page .request-detail-muted,
+.request-detail-page .request-detail-prose,
+.request-detail-page .request-detail-footer { font-size: 12px; font-weight: 600; }
+.admin-category-page .admin-category-card-title > div > span { font-size: 10px; }
+.admin-operators-page .admin-operator-metrics small { font-size: 11px; font-weight: 600; }
+.admin-operator-detail-stats small { font-size: 9px; font-weight: 600; }
+.admin-operator-details-head p { font-size: 11px; font-weight: 600; }
+.admin-operator-assigned > header > span { font-size: 10px; font-weight: 600; }
+.admin-operator-request-list > article p { font-size: 10px; font-weight: 600; }
+.admin-operator-request-list > article small,
+.admin-operator-request-list > article > div:last-child { font-size: 9px; font-weight: 600; }
+
+.admin-areas-page .admin-area-availability small,
+.admin-area-detail-body dt { font-size: 10px; font-weight: 600; }
+.admin-managed-request-card > header > div:first-child > span,
+.admin-managed-request-summary small { font-size: 10px; }
+.admin-managed-request-summary > div > span { font-size: 12px; font-weight: 600; }
+.admin-request-category-table article > div,
+.admin-request-category-table article > span { font-size: 12px; font-weight: 600; }
+.admin-request-approve-form label small { font-size: 11px; font-weight: 600; }
+.admin-request-row > div > span { font-size: 10px; }
+.admin-recycling-details > article > div > span,
+.request-recycling-list > article > div > span { font-size: 10px; }
+.admin-recycling-details > article > p,
+.request-recycling-list > article p { font-size: 11px; font-weight: 600; }
+
+.operator-workflow-categories article p,
+.operator-workflow-categories article > span { font-size: 10px; font-weight: 600; }
+.operator-actual-weight-list > label > span small,
+.operator-proof-upload > span small { font-size: 10px; font-weight: 600; }
+.operator-actual-weight-list > label > div > small,
+.operator-collection-notes > span,
+.operator-final-fee > div > span,
+.operator-final-fee-items > span,
+.operator-final-fee-items strong,
+.operator-final-fee > p,
+.operator-saved-notes { font-size: 11px; font-weight: 600; }
+.operator-collected-summary > span { font-size: 10px; font-weight: 600; }
