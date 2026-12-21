@@ -89,7 +89,12 @@
 
 /* Role workspaces: persistent desktop navigation and an accessible mobile drawer. */
 .role-dashboard-layout { --workspace-ink: #204633; --workspace-green: #246b4b; display: flex; align-items: stretch; min-width: 0; flex: 1 0 auto; background: #f8faf6; }
-.dashboard-sidebar { position: sticky; top: 0; z-index: 30; display: flex; flex: 0 0 252px; flex-direction: column; width: 252px; height: calc(100dvh - 20px); min-height: 520px; margin: 10px 0 10px 10px; padding: 20px 13px 16px; border: 1px solid #e2eae1; border-radius: 21px; background: #fff; box-shadow: 0 8px 28px rgb(32 70 48 / 6%); }
+.dashboard-workspace-main { display: flex; min-width: 0; flex: 1 1 auto; flex-direction: column; }
+.dashboard-site-header { position: sticky; top: 0; z-index: 60; flex: 0 0 auto; }
+.dashboard-site-header .announcement-bar { position: relative; width: 100vw; margin-left: calc(100% - 100vw); }
+.dashboard-site-header .navbar { width: calc(100% - 48px); max-width: none; margin: 12px 24px 10px; }
+body:has(.role-dashboard-layout) > .site-header:not(.dashboard-site-header) { display: none; }
+.dashboard-sidebar { position: sticky; top: 46px; z-index: 30; display: flex; flex: 0 0 252px; flex-direction: column; width: 252px; height: calc(100dvh - 56px); min-height: 520px; margin: 46px 0 10px 10px; padding: 20px 13px 16px; border: 1px solid #e2eae1; border-radius: 21px; background: #fff; box-shadow: 0 8px 28px rgb(32 70 48 / 6%); }
 .dashboard-sidebar-brand { display: flex; align-items: center; gap: 11px; padding: 2px 8px 21px; }
 .dashboard-sidebar-logo { display: grid; width: 39px; height: 39px; flex: 0 0 auto; place-items: center; border-radius: 13px; color: #fff; background: linear-gradient(145deg,#56a879,#236346); box-shadow: 0 7px 15px #246b4b2b; }
 .dashboard-sidebar-brand > span:nth-child(2) { display: grid; gap: 2px; min-width: 0; }
@@ -163,6 +168,7 @@
 }
 @media (max-width: 800px) {
   .role-dashboard-layout { display: block; }
+  .dashboard-site-header { display: none; }
   .dashboard-sidebar { position: fixed; inset: 0 auto 0 0; z-index: 120; width: min(300px,calc(100vw - 48px)); height: 100dvh; min-height: 0; margin: 0; padding: 20px 14px; border-radius: 0 22px 22px 0; transform: translateX(-105%); transition: transform .24s cubic-bezier(.2,.75,.25,1); }
   .dashboard-sidebar.is-open { transform: translateX(0); }
   .dashboard-sidebar-close { display: grid; width: 34px; height: 34px; margin-left: auto; place-items: center; border: 1px solid #e5ece4; border-radius: 10px; color: #52665a; background: white; }

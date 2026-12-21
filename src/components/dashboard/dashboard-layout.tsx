@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import type { PlatformRole } from "@/lib/roles";
 import { authClient } from "@/lib/auth-client";
+import { SiteNavbar } from "@/components/navbar";
 
 const navigation = {
   customer: [
@@ -81,9 +82,12 @@ export function DashboardLayout({ role, children }: { role: PlatformRole; childr
         </div>
         <div className="dashboard-sidebar-foot"><span><Activity size={15} aria-hidden="true" /> Platform is ready</span><small>Thoughtful collection. Cleaner communities.</small></div>
       </aside>
-      <div className="dashboard-layout-content">
-        <div className="dashboard-mobile-toolbar"><button onClick={() => setMobileOpen(true)} aria-label="Open dashboard navigation"><Menu size={20} /></button><span><Leaf size={16} aria-hidden="true" /> {workspaceLabels[role]}</span><Link href={links[0][1]} aria-label="Dashboard overview"><ChartNoAxesCombined size={18} /></Link><ProfileAvatar image={user?.image} initials={profileInitials} className="dashboard-toolbar-avatar" /></div>
-        {children}
+      <div className="dashboard-workspace-main">
+        <SiteNavbar dashboardLayout />
+        <div className="dashboard-layout-content">
+          <div className="dashboard-mobile-toolbar"><button onClick={() => setMobileOpen(true)} aria-label="Open dashboard navigation"><Menu size={20} /></button><span><Leaf size={16} aria-hidden="true" /> {workspaceLabels[role]}</span><Link href={links[0][1]} aria-label="Dashboard overview"><ChartNoAxesCombined size={18} /></Link><ProfileAvatar image={user?.image} initials={profileInitials} className="dashboard-toolbar-avatar" /></div>
+          {children}
+        </div>
       </div>
     </div>
   );

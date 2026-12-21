@@ -18,7 +18,7 @@ const publicLinks = [
   { label: "Assistant", href: "/assistant" },
 ];
 
-export function SiteNavbar() {
+export function SiteNavbar({ dashboardLayout = false }: { dashboardLayout?: boolean }) {
   const router = useRouter();
   const pathname = usePathname();
   const { data: sessionData, isPending } = authClient.useSession();
@@ -67,9 +67,15 @@ export function SiteNavbar() {
     setMobileOpen(false);
   }
 
+  const isWorkspacePath = ["/dashboard", "/operator", "/admin"].some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+  );
+
+  if (isWorkspacePath && !dashboardLayout) return null;
+
   return (
     <motion.header
-      className="site-header"
+      className={`site-header${dashboardLayout ? " dashboard-site-header" : ""}`}
       initial={{ opacity: 0, y: -12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
