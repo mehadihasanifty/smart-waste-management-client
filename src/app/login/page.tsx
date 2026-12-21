@@ -41,13 +41,12 @@ export default function LoginPage() {
       });
 
       if (result.error) {
-        toast.error("That email and password combination wasn't recognized.");
+        toast.error(result.error.message || "That email and password combination wasn't recognized.");
         return;
       }
 
       toast.success("You're signed in. Welcome back.");
-      router.replace(getAuthCallbackUrl());
-      router.refresh();
+      window.location.replace(getAuthCallbackUrl());
     } catch {
       toast.error("We couldn't reach the authentication service. Please try again.");
     }
