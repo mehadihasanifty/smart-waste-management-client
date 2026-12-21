@@ -949,7 +949,7 @@ button { font: inherit; }
 .admin-area-stat[aria-pressed="true"] { border-color: #9bbda0; background: #fbfef9; box-shadow: inset 0 0 0 1px #9bbda0, 0 7px 22px rgb(36 69 43 / 5%); }
 .admin-area-stat:focus-visible { outline: 3px solid #87af8b; outline-offset: 3px; }
 .admin-area-stat > strong { font-size: 26px; }
-.admin-area-toolbar { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; padding: 10px; border: 1px solid #e4ebe1; border-radius: 13px; background: #fff; }
+.admin-area-toolbar { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; padding: 10px; border: 1px solid #e4ebe1; border-radius: 13px; background: #fff; scroll-margin-top: 108px; }
 .admin-area-toolbar > label { min-height: 39px; display: flex; flex: 1; align-items: center; gap: 9px; padding: 0 11px; border: 1px solid #e5ebe2; border-radius: 9px; color: #819083; }
 .admin-area-toolbar > label:focus-within { border-color: #95b192; box-shadow: 0 0 0 3px rgb(91 139 83 / 9%); }
 .admin-area-toolbar input { width: 100%; border: 0; outline: 0; color: #395440; background: transparent; font: inherit; font-size: 11px; }
@@ -991,8 +991,8 @@ button { font: inherit; }
 .admin-area-toggle-dot.active { background: #5e9566; }
 .admin-area-empty { margin-top: 14px; }
 .admin-area-empty .admin-area-primary-button { margin-top: 4px; }
-.admin-area-modal-backdrop { position: fixed; z-index: 85; inset: 0; display: grid; place-items: center; padding: 22px; background: rgb(17 38 26 / 53%); backdrop-filter: blur(5px); }
-.admin-area-modal { position: relative; width: min(100%, 470px); max-height: min(90vh, 760px); overflow: auto; padding: 25px; border: 1px solid #e2eae0; border-radius: 18px; background: #fff; box-shadow: 0 24px 70px rgb(9 32 16 / 25%); }
+.admin-area-modal-backdrop { position: fixed; z-index: 85; inset: 0; display: grid; place-items: center; overflow-y: auto; padding: 16px; overscroll-behavior: contain; background: rgb(17 38 26 / 53%); backdrop-filter: blur(5px); }
+.admin-area-modal { position: relative; box-sizing: border-box; width: min(470px, calc(100vw - 32px)); min-width: 0; max-width: 470px; max-height: calc(100dvh - 32px); overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; padding: 25px; border: 1px solid #e2eae0; border-radius: 18px; background: #fff; box-shadow: 0 24px 70px rgb(9 32 16 / 25%); }
 .admin-area-modal-close { position: absolute; top: 14px; right: 14px; width: 33px; height: 33px; display: grid; place-items: center; border: 1px solid #e4ebe1; border-radius: 50%; color: #718274; background: #fff; cursor: pointer; }
 .admin-area-modal-kicker { display: inline-flex; align-items: center; gap: 6px; color: #68846b; font-size: 8px; font-weight: 750; letter-spacing: .13em; }
 .admin-area-modal > h2 { margin: 12px 38px 6px 0; color: #2d4d37; font-size: 24px; letter-spacing: -.045em; }
@@ -1012,7 +1012,7 @@ button { font: inherit; }
 .admin-area-availability > input:checked + i { background: #59845d; }
 .admin-area-availability > input:checked + i::after { transform: translateX(16px); }
 .admin-area-availability > input:focus-visible + i { outline: 3px solid #b6d3ad; outline-offset: 2px; }
-.admin-area-form > footer,.admin-area-detail-body > footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 3px; padding-top: 13px; border-top: 1px solid #edf1eb; }
+.admin-area-form > footer,.admin-area-detail-body > footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 3px; padding-top: 13px; border-top: 1px solid #edf1eb; }
 .admin-area-secondary-button { min-height: 41px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 13px; border: 1px solid #e0e8dd; border-radius: 999px; color: #65796a; background: #fff; font: inherit; font-size: 9px; font-weight: 650; cursor: pointer; }
 .admin-area-secondary-button:hover { background: #f5f8f3; }
 .admin-area-secondary-button:disabled { opacity: .6; cursor: wait; }
@@ -1046,8 +1046,8 @@ button { font: inherit; }
   .admin-area-toolbar > label { flex-basis: 100%; }
   .admin-area-toolbar select { flex: 1; }
   .admin-area-grid { grid-template-columns: 1fr; }
-  .admin-area-modal-backdrop { padding: 11px; }
-  .admin-area-modal { padding: 20px 16px; }
+  .admin-area-modal-backdrop { display: block; padding: 11px; }
+  .admin-area-modal { width: min(470px, calc(100vw - 22px)); max-height: calc(100dvh - 22px); margin: 0 auto; padding: 20px 16px; }
   .admin-area-detail-modal { padding: 0; }
 }
 

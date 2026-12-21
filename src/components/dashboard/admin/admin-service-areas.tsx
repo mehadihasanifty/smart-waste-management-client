@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { createPortal } from "react-dom";
 import { ArrowLeft, Check, Eye, LoaderCircle, MapPin, MapPinned, Pencil, Plus, RefreshCw, Search, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { apiFetch } from "@/lib/api-client";
@@ -33,6 +34,17 @@ export function AdminServiceAreas() {
   const [form, setForm] = useState<AreaForm>(emptyForm);
   const [saving, setSaving] = useState(false);
   const [busyId, setBusyId] = useState("");
+  const [portalReady, setPortalReady] = useState(false);
+  const areaToolbarRef = useRef<HTMLElement>(null);
+
+  useEffect(() => setPortalReady(true), []);
+
+  useEffect(() => {
+    if (!modal) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = previousOverflow; };
+  }, [modal]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -119,14 +131,15 @@ export function AdminServiceAreas() {
   ];
 
   return (
+    <>
     <main className="dashboard-page operator-workflow-page admin-areas-page">
       <div className="dashboard-shell admin-areas-shell">
         <Link className="request-back-link" href="/admin/dashboard"><ArrowLeft size={15} aria-hidden="true" /> Admin dashboard</Link>
         <header className="operator-workflow-heading admin-areas-heading"><div><span className="dashboard-eyebrow"><MapPinned size={15} aria-hidden="true" /> ADMIN WORKSPACE · PICKUP COVERAGE</span><h1>Collection areas.</h1><p className="dashboard-description">Choose where pickups are available. Customers can only select service areas that are active.</p></div><button className="admin-area-primary-button" type="button" onClick={openCreate}><Plus size={16} aria-hidden="true" /> Add service area</button></header>
 
-        <section className="admin-area-stats" aria-label="Service area summary">{stats.map(({ label, value, note, icon: Icon, filter }) => <button className="operator-stat-card admin-area-stat" key={label} type="button" aria-pressed={statusFilter === filter} aria-label={`Show ${label.toLowerCase()}: ${value}`} onClick={() => { setStatusFilter(filter); areaList.resetPage(); }}><span className="operator-stat-icon green"><Icon size={18} aria-hidden="true" /></span><p>{label}</p><strong>{new Intl.NumberFormat().format(value)}</strong><small>{note}</small></button>)}</section>
+        <section className="admin-area-stats" aria-label="Service area summary">{stats.map(({ label, value, note, icon: Icon, filter }) => <button className="operator-stat-card admin-area-stat" key={label} type="button" aria-pressed={statusFilter === filter} aria-label={`Show ${label.toLowerCase()}: ${value}`} onClick={() => { setStatusFilter(filter); areaList.resetPage(); window.requestAnimationFrame(() => areaToolbarRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })); }}><span className="operator-stat-icon green"><Icon size={18} aria-hidden="true" /></span><p>{label}</p><strong>{new Intl.NumberFormat().format(value)}</strong><small>{note}</small></button>)}</section>
 
-        <section className="admin-area-toolbar" aria-label="Service area filters"><label><Search size={16} aria-hidden="true" /><input value={query} onChange={(event) => { setQuery(event.target.value); areaList.resetPage(); }} placeholder="Search area, city or district" aria-label="Search service areas" /></label><select value={statusFilter} onChange={(event) => { setStatusFilter(event.target.value as typeof statusFilter); areaList.resetPage(); }} aria-label="Filter service areas by status"><option value="all">All areas</option><option value="active">Active</option><option value="inactive">Inactive</option></select><span>{visibleAreas.length} shown</span></section>
+        <section ref={areaToolbarRef} className="admin-area-toolbar" aria-label="Service area filters"><label><Search size={16} aria-hidden="true" /><input value={query} onChange={(event) => { setQuery(event.target.value); areaList.resetPage(); }} placeholder="Search area, city or district" aria-label="Search service areas" /></label><select value={statusFilter} onChange={(event) => { setStatusFilter(event.target.value as typeof statusFilter); areaList.resetPage(); }} aria-label="Filter service areas by status"><option value="all">All areas</option><option value="active">Active</option><option value="inactive">Inactive</option></select><span>{visibleAreas.length} shown</span></section>
 
         {error && <div className="request-form-error" role="alert">{error}<button type="button" onClick={() => { setLoading(true); setReload((value) => value + 1); }}><RefreshCw size={14} aria-hidden="true" /> Try again</button></div>}
         {!loading && areaList.pagination.total > 0 && <div className="local-list-controls"><NameSort value={areaList.sort} onChange={areaList.changeSort} /><CollectionPaginationControls pagination={areaList.pagination} onPage={areaList.changePage} onLimit={areaList.changeLimit} /></div>}
@@ -135,6 +148,10 @@ export function AdminServiceAreas() {
         </section> : <section className="operator-recycling-empty admin-area-empty"><span><MapPinned size={23} aria-hidden="true" /></span><h2>{areas.length ? "No areas match these filters" : "No collection areas yet"}</h2><p>{areas.length ? "Try another search or status filter." : "Add a city or district to make pickup coverage available to Customers."}</p>{!areas.length && <button className="admin-area-primary-button" type="button" onClick={openCreate}><Plus size={15} aria-hidden="true" /> Add service area</button>}</section>}
       </div>
 
+    </main>
+
+      {portalReady && modal !== null && createPortal((
+        <>
       {(modal === "create" || modal === "edit") && <div className="admin-area-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !saving) closeModal(); }}><section className="admin-area-modal" role="dialog" aria-modal="true" aria-labelledby="admin-area-form-title"><button className="admin-area-modal-close" type="button" aria-label="Close" onClick={closeModal}><X size={18} aria-hidden="true" /></button><span className="admin-area-modal-kicker"><MapPinned size={15} aria-hidden="true" /> PICKUP COVERAGE</span><h2 id="admin-area-form-title">{modal === "create" ? "Create service area" : "Update service area"}</h2><p>{modal === "create" ? "Add the place name and a short note to help Customers choose the right pickup area." : "Update location information and control availability for new requests."}</p><form className="admin-area-form" onSubmit={saveArea}>
         <label>Area name<input value={form.name} onChange={(event) => setForm((current) => ({ ...current, name: event.target.value }))} maxLength={80} required placeholder="e.g. Dhanmondi" /></label>
         <label>City or district<input value={form.city} onChange={(event) => setForm((current) => ({ ...current, city: event.target.value }))} maxLength={100} required placeholder="e.g. Dhaka" /></label>
@@ -144,6 +161,8 @@ export function AdminServiceAreas() {
       </form></section></div>}
 
       {modal === "details" && selected && <div className="admin-area-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) closeModal(); }}><section className="admin-area-modal admin-area-detail-modal" role="dialog" aria-modal="true" aria-labelledby="admin-area-details-title"><button className="admin-area-modal-close" type="button" aria-label="Close" onClick={closeModal}><X size={18} aria-hidden="true" /></button><div className="admin-area-detail-visual"><span><MapPinned size={28} aria-hidden="true" /></span><small>WASTORIA SERVICE COVERAGE</small></div><div className="admin-area-detail-body"><span className={`admin-area-status ${selected.isActive ? "active" : "inactive"}`}><i />{selected.isActive ? "Active · available for pickup" : "Inactive · unavailable for new pickup"}</span><h2 id="admin-area-details-title">{selected.name}</h2><p className="admin-area-detail-city"><MapPin size={15} aria-hidden="true" />{selected.city}</p><p>{selected.description}</p><dl><div><dt>Created</dt><dd>{dateText(selected.createdAt)}</dd></div><div><dt>Last updated</dt><dd>{dateText(selected.updatedAt)}</dd></div></dl><footer><button className="admin-area-secondary-button" type="button" onClick={() => void toggleStatus(selected)}>{selected.isActive ? "Deactivate area" : "Activate area"}</button><button className="admin-area-primary-button" type="button" onClick={() => openEdit(selected)}><Pencil size={14} aria-hidden="true" /> Edit area</button></footer></div></section></div>}
-    </main>
+        </>
+      ), document.body)}
+      </>
   );
 }
