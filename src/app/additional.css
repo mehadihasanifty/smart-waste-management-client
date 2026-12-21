@@ -93,7 +93,6 @@
 .dashboard-site-header { position: sticky; top: 0; z-index: 60; flex: 0 0 auto; }
 .dashboard-site-header .announcement-bar { position: relative; width: 100vw; margin-left: calc(100% - 100vw); }
 .dashboard-site-header .navbar { width: calc(100% - 48px); max-width: none; margin: 12px 24px 10px; }
-body:has(.role-dashboard-layout) > .site-header:not(.dashboard-site-header) { display: none; }
 .dashboard-sidebar { position: sticky; top: 46px; z-index: 30; display: flex; flex: 0 0 252px; flex-direction: column; width: 252px; height: calc(100dvh - 56px); min-height: 520px; margin: 46px 0 10px 10px; padding: 20px 13px 16px; border: 1px solid #e2eae1; border-radius: 21px; background: #fff; box-shadow: 0 8px 28px rgb(32 70 48 / 6%); }
 .dashboard-sidebar-brand { display: flex; align-items: center; gap: 11px; padding: 2px 8px 21px; }
 .dashboard-sidebar-logo { display: grid; width: 39px; height: 39px; flex: 0 0 auto; place-items: center; border-radius: 13px; color: #fff; background: linear-gradient(145deg,#56a879,#236346); box-shadow: 0 7px 15px #246b4b2b; }
