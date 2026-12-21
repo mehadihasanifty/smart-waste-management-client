@@ -1959,3 +1959,18 @@ button { font: inherit; }
   .admin-dashboard-page .operator-stat-card small { font-size: 12px; }
   .admin-dashboard-page .operator-chart-card h2 { font-size: 20px; }
 }
+
+/* Admin category page: improve contrast and legibility for muted supporting text. */
+.admin-category-page .admin-category-count,
+.admin-category-page .admin-category-filter { color: #5f7263; font-size: 11px; font-weight: 650; }
+.admin-category-page .admin-category-card-title > div > span { color: #718174; font-size: 9px; }
+.admin-category-page .admin-category-card-body > p { color: #506657; font-size: 13px; font-weight: 550; }
+.admin-category-page .admin-category-card-actions button { color: #48644e; font-size: 10px; font-weight: 700; }
+.admin-category-page .admin-category-form > label,
+.admin-category-page .admin-category-label { color: #435b49; font-size: 11px; }
+.admin-category-page .admin-category-price-input > span { color: #637766; font-size: 11px; }
+.admin-category-page .admin-category-upload strong { font-size: 11px; }
+.admin-category-page .admin-category-upload small,
+.admin-category-page .admin-category-image-or,
+.admin-category-page .admin-category-status-toggle small,
+.admin-category-page .admin-category-empty > p { color: #637467; font-size: 10px; font-weight: 550; }
