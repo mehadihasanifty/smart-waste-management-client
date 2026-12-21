@@ -8,11 +8,12 @@ type AuthFrameProps = {
   kicker: string;
   heading: string;
   description: string;
+  pageClassName?: string;
 };
 
-export function AuthFrame({ children, kicker, heading, description }: AuthFrameProps) {
+export function AuthFrame({ children, kicker, heading, description, pageClassName }: AuthFrameProps) {
   return (
-    <main className="auth-page">
+    <main className={`auth-page${pageClassName ? ` ${pageClassName}` : ""}`}>
       <div className="auth-card">
         <aside className="auth-story">
           <Link href="/" className="auth-brand" aria-label="Wastoria home">

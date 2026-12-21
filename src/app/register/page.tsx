@@ -72,6 +72,7 @@ export default function RegisterPage() {
 
   return (
     <AuthFrame
+      pageClassName="registration-auth-page"
       kicker="START YOUR WASTORIA"
       heading={selectedRole === "operator" ? "Create your Operator account" : "Create your Customer account"}
       description={selectedRole === "operator" ? "Create your Operator account to manage assigned waste collections." : "A few details, then you're ready to book your first collection."}

@@ -1885,6 +1885,20 @@ button { font: inherit; }
 .registration-avatar-copy small { color: #849087; font-size: 9px; }
 .registration-avatar-action { padding: 7px 10px; border: 1px solid #d9e5d6; border-radius: 999px; color: #396b47; background: #fff; font-size: 9px; font-weight: 700; }
 .registration-avatar-remove { justify-self: end; padding: 0; border: 0; color: #8b655e; background: transparent; font: inherit; font-size: 10px; cursor: pointer; }
+.registration-auth-page .auth-content-head > p:last-child { color: #5d6f63; font-size: 17px; }
+.registration-auth-page .auth-divider { color: #66766b; font-size: 13px; }
+.registration-auth-page .registration-admin-note { color: #5f7065; font-size: 12px; }
+.registration-auth-page .registration-role-card small { color: #65766a; font-size: 10px; }
+.registration-auth-page .registration-avatar-copy small { color: #65766a; font-size: 10px; }
+.registration-auth-page .registration-avatar-action { font-size: 10px; }
+.registration-auth-page .registration-avatar-remove { padding: 3px 7px; border-radius: 7px; color: #79564f; font-size: 12px; font-weight: 600; transition: color .16s, background-color .16s, box-shadow .16s; }
+.registration-auth-page .registration-avatar-remove:hover,
+.registration-auth-page .registration-avatar-remove:focus-visible { color: #a43d38; background: #fff0ed; box-shadow: 0 0 0 1px #f3d1cb; outline: none; }
+.registration-auth-page .registration-avatar-remove:active { color: #8d302d; background: #fbe2de; }
+.registration-auth-page .auth-label-row > span { color: #68786d; font-size: 12px; }
+.registration-auth-page .auth-input-wrap input::placeholder { color: #7b8980; }
+.registration-auth-page .auth-terms-copy { color: #657469; font-size: 12px; }
+.registration-auth-page .auth-switch-copy { color: #5f7065; font-size: 14px; }
 .auth-field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; }
 .auth-field { min-width: 0; }
 .auth-field label,.auth-label-row label { display: block; margin-bottom: 8px; color: #354b40; font-size: 15px; font-weight: 650; }
