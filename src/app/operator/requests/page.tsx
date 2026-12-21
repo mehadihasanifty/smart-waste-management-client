@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { OperatorAssignedRequests } from "@/components/dashboard/operator/operator-assigned-requests";
 
 export const metadata: Metadata = {
@@ -7,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function OperatorRequestsPage() {
-  return <OperatorAssignedRequests />;
+  return <Suspense fallback={<main className="dashboard-page operator-requests-page"><div className="requests-empty" role="status"><span className="request-spinner" />Loading your assigned requests…</div></main>}><OperatorAssignedRequests /></Suspense>;
 }

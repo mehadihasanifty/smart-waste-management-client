@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { ArrowLeft, ArrowRight, ClipboardList, RefreshCw, Search } from "lucide-react";
 import { useCollectionList } from "@/lib/use-collection-list";
 import { CollectionPaginationControls, CollectionSort } from "@/components/dashboard/collection-list-controls";
@@ -29,7 +30,11 @@ function displayWeight(value: number | null) {
 }
 
 export function OperatorAssignedRequests() {
-  const list = useCollectionList<AssignedRequest>("/api/operator/requests");
+  const searchParams = useSearchParams();
+  const requestedStatus = searchParams.get("status")?.toUpperCase();
+  const validStatuses = ["REQUESTED", "APPROVED", "SCHEDULED", "COLLECTED", "AWAITING_PAYMENT", "PAID", "COMPLETED", "CANCELLED", "REJECTED"];
+  const initialStatus = requestedStatus && validStatuses.includes(requestedStatus) ? requestedStatus : "all";
+  const list = useCollectionList<AssignedRequest>("/api/operator/requests", { status: initialStatus });
   const { records: requests, loading: isLoading, error, filters, updateFilter, pagination } = list;
 
   return (

@@ -28,8 +28,8 @@ function number(value: number, digits = 0) {
   return new Intl.NumberFormat(undefined, { maximumFractionDigits: digits }).format(value);
 }
 
-function SummaryCard({ label, value, note, icon: Icon, tone }: { label: string; value: string; note: string; icon: ElementType; tone: string }) {
-  return <article className="operator-stat-card"><span className={`operator-stat-icon ${tone}`}><Icon size={19} strokeWidth={1.8} aria-hidden="true" /></span><p>{label}</p><strong>{value}</strong><small>{note}</small></article>;
+function SummaryCard({ label, value, note, icon: Icon, tone, href }: { label: string; value: string; note: string; icon: ElementType; tone: string; href: string }) {
+  return <Link className="operator-stat-card" href={href} aria-label={`${label}: ${value}. ${note}`}><span className={`operator-stat-icon ${tone}`}><Icon size={19} strokeWidth={1.8} aria-hidden="true" /></span><p>{label}</p><strong>{value}</strong><small>{note}</small></Link>;
 }
 
 function ChartPanel({ title, eyebrow, children, className = "" }: { title: string; eyebrow: string; children: ReactNode; className?: string }) {
@@ -74,11 +74,11 @@ export function OperatorDashboardOverview() {
 
         {error ? <div className="customer-dashboard-error" role="alert"><p>{error}</p><button type="button" onClick={() => setReloadKey((value) => value + 1)}><RefreshCw size={15} aria-hidden="true" /> Try again</button></div> : <>
           <section className="operator-stat-grid" aria-label="Assigned collection summary" aria-busy={isLoading}>
-            <SummaryCard label="Total assigned requests" value={isLoading ? "—" : number(stats?.totalAssignedRequests ?? 0)} note="Requests assigned to you" icon={ClipboardList} tone="green" />
-            <SummaryCard label="New assigned requests" value={isLoading ? "—" : number(stats?.newAssignedRequests ?? 0)} note="Awaiting your first update" icon={Truck} tone="amber" />
-            <SummaryCard label="Scheduled pickups" value={isLoading ? "—" : number(stats?.scheduledPickups ?? 0)} note="Pickups on the schedule" icon={CalendarDays} tone="blue" />
-            <SummaryCard label="Collected requests" value={isLoading ? "—" : number(stats?.collectedRequests ?? 0)} note="Waste collected, processing pending" icon={Scale} tone="violet" />
-            <SummaryCard label="Completed requests" value={isLoading ? "—" : number(stats?.completedRequests ?? 0)} note="Collection work completed" icon={CheckCircle2} tone="mint" />
+            <SummaryCard label="Total assigned requests" value={isLoading ? "—" : number(stats?.totalAssignedRequests ?? 0)} note="Requests assigned to you" icon={ClipboardList} tone="green" href="/operator/requests" />
+            <SummaryCard label="New assigned requests" value={isLoading ? "—" : number(stats?.newAssignedRequests ?? 0)} note="Awaiting your first update" icon={Truck} tone="amber" href="/operator/requests?status=APPROVED" />
+            <SummaryCard label="Scheduled pickups" value={isLoading ? "—" : number(stats?.scheduledPickups ?? 0)} note="Pickups on the schedule" icon={CalendarDays} tone="blue" href="/operator/requests?status=SCHEDULED" />
+            <SummaryCard label="Collected requests" value={isLoading ? "—" : number(stats?.collectedRequests ?? 0)} note="Waste collected, processing pending" icon={Scale} tone="violet" href="/operator/requests?status=COLLECTED" />
+            <SummaryCard label="Completed requests" value={isLoading ? "—" : number(stats?.completedRequests ?? 0)} note="Collection work completed" icon={CheckCircle2} tone="mint" href="/operator/requests?status=COMPLETED" />
           </section>
 
           <section className="operator-weight-highlight" aria-label="Total collected waste weight"><span><Scale size={19} aria-hidden="true" /></span><div><small>TOTAL COLLECTED WASTE</small><strong>{isLoading ? "—" : `${number(stats?.totalCollectedWasteKg ?? 0, 2)} kg`}</strong></div><p>Actual weights recorded for your collected and completed requests.</p></section>
