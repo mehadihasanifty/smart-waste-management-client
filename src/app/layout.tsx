@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { Menu } from "lucide-react";
 import { Toaster } from "sonner";
 import { SiteNavbar } from "@/components/navbar";
+import { ScrollResetAfterReload } from "@/components/scroll-reset";
 import "./globals.css";
 import "./additional.css";
 
@@ -53,6 +54,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col">
         <a className="skip-link" href="#home">Skip to content</a>
+        <ScrollResetAfterReload />
         <Suspense fallback={<SiteNavbarFallback />}>
           <SiteNavbar />
         </Suspense>
