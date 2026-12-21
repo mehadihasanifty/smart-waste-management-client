@@ -1523,7 +1523,10 @@ button { font: inherit; }
 .request-success-status span { padding: 8px 11px; border-radius: 999px; color: #748176; background: #f0f3ee; font-size: 10px; }
 .request-success-status strong { margin-left: 4px; color: #4b7050; }
 .request-success-card .request-success-estimate { margin-top: 13px; color: #3f734a; font-weight: 700; }
-.request-success-link { margin-top: 23px; border-radius: 999px; }
+.request-success-actions { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 12px 20px; margin-top: 23px; }
+.request-success-link { margin-top: 0; border-radius: 999px; cursor: pointer; }
+.request-success-dashboard-link { padding: 9px 4px; color: #4e6d57; font-size: 13px; font-weight: 600; text-decoration: underline; text-decoration-color: #c5d6c2; text-underline-offset: 4px; }
+.request-success-dashboard-link:hover { color: #205c40; text-decoration-color: currentColor; }
 .site-footer { margin-top: 46px; padding: 56px 24px 22px; overflow: hidden; background: radial-gradient(ellipse at 85% 10%, rgb(66 122 78 / 18%), transparent 37%), linear-gradient(145deg, #153c2e, #102f26 72%); color: #eef4e9; }
 .footer-shell { max-width: 1124px; margin: 0 auto; }
 .footer-invitation { position: relative; min-height: 204px; display: flex; align-items: center; justify-content: space-between; gap: 24px; overflow: hidden; padding: 30px 38px; border: 1px solid rgb(255 255 255 / 46%); border-radius: 20px; background: linear-gradient(110deg, #eaf1de 0%, #dcebd1 54%, #cee4c3 100%); color: #1c4731; box-shadow: 0 16px 35px rgb(0 0 0 / 10%); }

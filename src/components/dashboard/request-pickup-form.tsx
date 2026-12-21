@@ -122,7 +122,21 @@ export function RequestPickupForm() {
           { serviceAreas?: unknown },
         ];
         if (!controller.signal.aborted) {
-          setCategories(Array.isArray(categoryPayload.categories) ? categoryPayload.categories.filter(isCategory) : []);
+          const loadedCategories = Array.isArray(categoryPayload.categories) ? categoryPayload.categories.filter(isCategory) : [];
+          setCategories(loadedCategories);
+          // Category detail links can start a pickup with that category selected.
+          // Consume the query parameter so returning to this form later does not
+          // silently re-add a category the customer has removed.
+          const currentUrl = new URL(window.location.href);
+          const requestedCategoryId = currentUrl.searchParams.get("category");
+          const requestedCategory = loadedCategories.find((category) => category.id === requestedCategoryId);
+          if (requestedCategory) {
+            setItems([{ categoryId: requestedCategory.id, estimatedWeightKg: "", description: "", image: null, previewUrl: null }]);
+          }
+          if (requestedCategoryId) {
+            currentUrl.searchParams.delete("category");
+            window.history.replaceState(window.history.state, "", `${currentUrl.pathname}${currentUrl.search}${currentUrl.hash}`);
+          }
           setAreas(Array.isArray(areaPayload.serviceAreas) ? areaPayload.serviceAreas.filter(isServiceArea) : []);
         }
       } catch (cause) {
@@ -293,6 +307,20 @@ export function RequestPickupForm() {
     }
   }
 
+  function startAnotherRequest() {
+    previewUrls.current.forEach((url) => URL.revokeObjectURL(url));
+    previewUrls.current.clear();
+    setSubmitted(null);
+    setItems([]);
+    setPickupAddress("");
+    setServiceAreaId("");
+    setPreferredDate("");
+    setPreferredTimeSlot("");
+    setInstructions("");
+    setError("");
+    setStep(1);
+  }
+
   if (submitted) {
     return (
       <main className="dashboard-page request-pickup-page">
@@ -304,7 +332,10 @@ export function RequestPickupForm() {
           <div className="request-success-reference"><span>REQUEST NUMBER</span><strong>{submitted.requestNumber}</strong></div>
           <div className="request-success-status"><span>Status <strong>{submitted.status}</strong></span><span>Payment <strong>{submitted.paymentStatus}</strong></span></div>
           {submitted.estimatedTotalFee !== null && <p className="request-success-estimate">Estimated fee: {formatAmount(submitted.estimatedTotalFee, submitted.currency)}</p>}
-          <Link className="button-primary request-success-link" href="/dashboard">Back to customer dashboard <ArrowRight size={16} aria-hidden="true" /></Link>
+          <div className="request-success-actions">
+            <button className="button-primary request-success-link" type="button" onClick={startAnotherRequest}>Submit another request <ArrowRight size={16} aria-hidden="true" /></button>
+            <Link className="request-success-dashboard-link" href="/dashboard">Back to customer dashboard</Link>
+          </div>
         </section>
       </main>
     );

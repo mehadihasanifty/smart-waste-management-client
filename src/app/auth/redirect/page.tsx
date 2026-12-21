@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 import { dashboardPathForRole } from "@/lib/roles";
+import { isSafePickupRequestPath } from "@/lib/auth-callback-url";
 
 export default function AuthRedirectPage() {
   const router = useRouter();
@@ -27,7 +28,7 @@ export default function AuthRedirectPage() {
 
         const role = (data.user as typeof data.user & { role?: string }).role;
         const requestedPath = new URLSearchParams(window.location.search).get("next");
-        const destination = role?.toLowerCase() === "customer" && requestedPath === "/dashboard/request-pickup"
+        const destination = role?.toLowerCase() === "customer" && isSafePickupRequestPath(requestedPath)
           ? requestedPath
           : dashboardPathForRole(role);
         router.replace(destination);
