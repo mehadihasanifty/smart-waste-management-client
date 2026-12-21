@@ -6,7 +6,7 @@ import { CollectionPaginationControls, NameSort } from "@/components/dashboard/c
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import {
   ArrowLeft, Check, ChevronDown, Eye, ImagePlus, Leaf, LoaderCircle,
   Pencil, Plus, RefreshCw, Search, Trash2, X,
@@ -58,6 +58,8 @@ export function AdminWasteCategories() {
   const [previewUrl, setPreviewUrl] = useState("");
   const [saving, setSaving] = useState(false);
   const [busyId, setBusyId] = useState("");
+  const editFormRef = useRef<HTMLElement>(null);
+  const shouldScrollToEditRef = useRef(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -75,6 +77,16 @@ export function AdminWasteCategories() {
     if (previewUrl) URL.revokeObjectURL(previewUrl);
   }, [previewUrl]);
 
+  useEffect(() => {
+    if (!isFormOpen || !editing || !shouldScrollToEditRef.current) return;
+    shouldScrollToEditRef.current = false;
+    const frame = requestAnimationFrame(() => {
+      editFormRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      editFormRef.current?.querySelector<HTMLInputElement>('input:not([type="file"])')?.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [editing, isFormOpen]);
+
   const visibleCategories = useMemo(() => categories.filter((category) => {
     const matchesText = `${category.name} ${category.description}`.toLowerCase().includes(query.trim().toLowerCase());
     const matchesStatus = filter === "all" || (filter === "active" ? category.isActive : !category.isActive);
@@ -87,6 +99,7 @@ export function AdminWasteCategories() {
   }
 
   function openEdit(category: WasteCategory) {
+    shouldScrollToEditRef.current = true;
     setEditing(category);
     setPreviewUrl("");
     setForm({ name: category.name, description: category.description, pricePerKg: category.pricePerKg?.toString() ?? "", isActive: category.isActive, imageUrl: category.imageUrl ?? "", imageFile: null });
@@ -200,7 +213,7 @@ export function AdminWasteCategories() {
 
         {error && <div className="request-form-error" role="alert">{error}<button type="button" onClick={() => { setLoading(true); setReloadKey((value) => value + 1); }}><RefreshCw size={14} aria-hidden="true" /> Try again</button></div>}
 
-        {isFormOpen && <section className="operator-workflow-card admin-category-form-card" aria-labelledby="admin-category-form-title">
+        {isFormOpen && <section ref={editFormRef} className="operator-workflow-card admin-category-form-card" aria-labelledby="admin-category-form-title">
           <header className="operator-workflow-card-heading"><div><span>{editing ? "EDIT CATEGORY" : "NEW COLLECTION MATERIAL"}</span><h2 id="admin-category-form-title">{editing ? "Update category details" : "Create a waste category"}</h2></div><button className="admin-category-icon-button" type="button" aria-label="Close category form" onClick={() => { setIsFormOpen(false); setEditing(null); }}><X size={18} aria-hidden="true" /></button></header>
           <form className="admin-category-form" onSubmit={submitForm}>
             <label>Category name<input value={form.name} onChange={(event) => updateField("name", event.target.value)} maxLength={80} required placeholder="e.g. Recyclable plastic" /></label>

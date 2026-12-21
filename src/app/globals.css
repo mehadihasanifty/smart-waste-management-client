@@ -777,7 +777,7 @@ button { font: inherit; }
 .admin-category-card-actions button.danger { width: 33px; margin-left: auto; color: #a35f57; background: #fbf1ef; }
 .admin-category-toggle-dot { width: 7px; height: 7px; border-radius: 50%; background: #c49c65; }
 .admin-category-toggle-dot.active { background: #5e9566; }
-.admin-category-form-card { margin: 0 0 17px; padding: 20px; }
+.admin-category-form-card { margin: 0 0 17px; padding: 20px; scroll-margin-top: 150px; }
 .admin-category-icon-button,.admin-category-modal-close { width: 35px; height: 35px; display: grid; place-items: center; border: 1px solid #e3ebe0; border-radius: 50%; color: #68806b; background: #fff; cursor: pointer; }
 .admin-category-form { display: grid; grid-template-columns: 1.1fr .75fr; gap: 14px; }
 .admin-category-form > label { min-width: 0; display: grid; align-content: start; gap: 7px; color: #506557; font-size: 10px; font-weight: 700; }
