@@ -6,12 +6,13 @@ import { ArrowLeft, CheckCircle2, ClipboardCheck, Leaf, Recycle, Scale } from "l
 import { toast } from "sonner";
 import { apiFetch } from "@/lib/api-client";
 
-type RecyclingCenter = { id: string | null; name: string; city: string; address: string };
+type RecyclingCenter = { id: string; name: string; city: string; address: string };
+type SavedRecyclingCenter = { id: string | null; name: string; city: string; address: string };
 type RecyclingRecord = {
   actualWeightKg: number | null;
   recyclableWeightKg: number | null;
   nonRecyclableWeightKg: number | null;
-  recyclingCenter: RecyclingCenter | null;
+  recyclingCenter: SavedRecyclingCenter | null;
   processingNotes: string;
   processingStatus: "PENDING" | "PROCESSED";
 } | null;
