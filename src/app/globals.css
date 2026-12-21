@@ -945,7 +945,9 @@ button { font: inherit; }
 .admin-area-primary-button:hover { transform: translateY(-1px); background: #347650; }
 .admin-area-primary-button:disabled { opacity: .6; cursor: wait; }
 .admin-area-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
-.admin-area-stat { min-height: 126px; }
+.admin-area-stat { display: block; width: 100%; min-height: 126px; font: inherit; text-align: left; cursor: pointer; }
+.admin-area-stat[aria-pressed="true"] { border-color: #9bbda0; background: #fbfef9; box-shadow: inset 0 0 0 1px #9bbda0, 0 7px 22px rgb(36 69 43 / 5%); }
+.admin-area-stat:focus-visible { outline: 3px solid #87af8b; outline-offset: 3px; }
 .admin-area-stat > strong { font-size: 26px; }
 .admin-area-toolbar { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; padding: 10px; border: 1px solid #e4ebe1; border-radius: 13px; background: #fff; }
 .admin-area-toolbar > label { min-height: 39px; display: flex; flex: 1; align-items: center; gap: 9px; padding: 0 11px; border: 1px solid #e5ebe2; border-radius: 9px; color: #819083; }

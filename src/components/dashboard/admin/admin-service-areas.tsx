@@ -113,9 +113,9 @@ export function AdminServiceAreas() {
   }
 
   const stats = [
-    { label: "Service areas", value: areas.length, note: "Across all cities and districts", icon: MapPinned },
-    { label: "Active areas", value: activeCount, note: "Available for new pickups", icon: Check },
-    { label: "Inactive areas", value: areas.length - activeCount, note: "Hidden from Customer requests", icon: MapPin },
+    { label: "Service areas", value: areas.length, note: "Across all cities and districts", icon: MapPinned, filter: "all" as const },
+    { label: "Active areas", value: activeCount, note: "Available for new pickups", icon: Check, filter: "active" as const },
+    { label: "Inactive areas", value: areas.length - activeCount, note: "Hidden from Customer requests", icon: MapPin, filter: "inactive" as const },
   ];
 
   return (
@@ -124,7 +124,7 @@ export function AdminServiceAreas() {
         <Link className="request-back-link" href="/admin/dashboard"><ArrowLeft size={15} aria-hidden="true" /> Admin dashboard</Link>
         <header className="operator-workflow-heading admin-areas-heading"><div><span className="dashboard-eyebrow"><MapPinned size={15} aria-hidden="true" /> ADMIN WORKSPACE · PICKUP COVERAGE</span><h1>Collection areas.</h1><p className="dashboard-description">Choose where pickups are available. Customers can only select service areas that are active.</p></div><button className="admin-area-primary-button" type="button" onClick={openCreate}><Plus size={16} aria-hidden="true" /> Add service area</button></header>
 
-        <section className="admin-area-stats" aria-label="Service area summary">{stats.map(({ label, value, note, icon: Icon }) => <article className="operator-stat-card admin-area-stat" key={label}><span className="operator-stat-icon green"><Icon size={18} aria-hidden="true" /></span><p>{label}</p><strong>{new Intl.NumberFormat().format(value)}</strong><small>{note}</small></article>)}</section>
+        <section className="admin-area-stats" aria-label="Service area summary">{stats.map(({ label, value, note, icon: Icon, filter }) => <button className="operator-stat-card admin-area-stat" key={label} type="button" aria-pressed={statusFilter === filter} aria-label={`Show ${label.toLowerCase()}: ${value}`} onClick={() => { setStatusFilter(filter); areaList.resetPage(); }}><span className="operator-stat-icon green"><Icon size={18} aria-hidden="true" /></span><p>{label}</p><strong>{new Intl.NumberFormat().format(value)}</strong><small>{note}</small></button>)}</section>
 
         <section className="admin-area-toolbar" aria-label="Service area filters"><label><Search size={16} aria-hidden="true" /><input value={query} onChange={(event) => { setQuery(event.target.value); areaList.resetPage(); }} placeholder="Search area, city or district" aria-label="Search service areas" /></label><select value={statusFilter} onChange={(event) => { setStatusFilter(event.target.value as typeof statusFilter); areaList.resetPage(); }} aria-label="Filter service areas by status"><option value="all">All areas</option><option value="active">Active</option><option value="inactive">Inactive</option></select><span>{visibleAreas.length} shown</span></section>
 
