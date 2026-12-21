@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Leaf, Mail, Phone, Recycle } from "lucide-react";
 import { FaFacebookF, FaInstagram, FaLinkedinIn } from "react-icons/fa";
+import FooterCategoryLinks from "@/components/footer-category-links";
 
 const quickLinks = [
   { label: "Home", href: "/#home" },
@@ -58,7 +59,7 @@ export default function Footer() {
 
           <div className="footer-column">
             <h3>Accepted materials</h3>
-            <Link href="/waste-categories">Browse all active categories</Link>
+            <FooterCategoryLinks />
           </div>
 
           <div className="footer-column footer-contact">

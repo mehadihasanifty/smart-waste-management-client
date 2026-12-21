@@ -1,0 +1,72 @@
+.page {
+  min-height: 58vh;
+  padding: clamp(56px, 8vw, 112px) 24px 88px;
+  background: linear-gradient(180deg, #f5f8f1 0%, #fff 62%);
+}
+
+.document {
+  width: min(100%, 920px);
+  margin: 0 auto;
+  padding: clamp(28px, 5vw, 64px);
+  border: 1px solid #dce8d9;
+  border-radius: 28px;
+  background: rgb(255 255 255 / 94%);
+  box-shadow: 0 22px 70px rgb(28 67 48 / 8%);
+}
+
+.eyebrow {
+  margin: 0 0 14px;
+  color: #548163;
+  font-size: 12px;
+  font-weight: 750;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+.document h1 {
+  margin: 0;
+  color: #193f30;
+  font-size: clamp(36px, 6vw, 58px);
+  line-height: 1.08;
+  letter-spacing: -.055em;
+}
+
+.intro {
+  margin: 18px 0 34px;
+  color: #52695b;
+  font-size: clamp(16px, 2vw, 19px);
+  line-height: 1.7;
+}
+
+.section {
+  padding-top: 23px;
+  border-top: 1px solid #e5ece2;
+}
+
+.section + .section { margin-top: 22px; }
+
+.section h2 {
+  margin: 0 0 10px;
+  color: #244d39;
+  font-size: 20px;
+  line-height: 1.35;
+}
+
+.section p,
+.section li {
+  color: #5f7065;
+  font-size: 15px;
+  line-height: 1.75;
+}
+
+.section p { margin: 0; }
+.section ul { margin: 10px 0 0; padding-left: 22px; }
+.section li + li { margin-top: 6px; }
+.section a { color: #246b4d; font-weight: 650; text-decoration: underline; text-underline-offset: 3px; }
+
+@media (max-width: 600px) {
+  .page { padding: 40px 16px 56px; }
+  .document { border-radius: 20px; }
+  .section h2 { font-size: 18px; }
+  .section p, .section li { font-size: 14px; }
+}

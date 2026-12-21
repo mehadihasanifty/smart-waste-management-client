@@ -151,7 +151,7 @@ export function WasteCategoryCatalog() {
           {categories.map((category, index) => {
             const price = formatPrice(category);
             return (
-              <article className="waste-category-card waste-catalog-card" key={category.id}>
+              <article id={`category-${category.id}`} className="waste-category-card waste-catalog-card" key={category.id}>
                 <div className="waste-category-media">
                   <CategoryArtwork category={category} />
                   <span className="waste-category-count">{String(index + 1).padStart(2, "0")}</span>

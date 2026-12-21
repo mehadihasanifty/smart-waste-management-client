@@ -177,6 +177,12 @@ npm run lint     # ESLint
 
 For API endpoints, database setup, OAuth, payment, and AI configuration, see the [server README](../smart-waste-management-server/README.md).
 
+### Admin access and first-account setup
+
+Public sign-up cannot create an Admin account. The server README documents the one-time first-Admin bootstrap through a trusted MongoDB owner connection. Do not add an Admin role to the public registration form or pass it from the browser.
+
+The Express API enforces JWT role checks on Admin endpoints. The current Next.js proxy also role-checks `/admin/dashboard/*` and `/admin/requests/*`; `/admin/categories`, `/admin/operators`, `/admin/customers`, and `/admin/areas` do not currently have a matching proxy route guard. Their API calls remain protected by the server and reject non-Admin roles, but those page routes do not receive the same early UI redirect. Adding that UI guard would require a code change, so this documentation records the current boundary without changing the client code.
+
 ---
 
 <div align="center">
