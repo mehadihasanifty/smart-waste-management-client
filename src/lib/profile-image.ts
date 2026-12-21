@@ -1,10 +1,9 @@
-const maxUploadBytes = 5 * 1024 * 1024;
 const maxImageDataBytes = 220 * 1024;
 const allowedImageTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
 
-export async function prepareProfileImage(file: File): Promise<string> {
+export async function prepareProfileImage(file: File, maxUploadMb = 5): Promise<string> {
   if (!allowedImageTypes.has(file.type)) throw new Error("Choose a JPEG, PNG, or WebP image.");
-  if (file.size > maxUploadBytes) throw new Error("Choose an image smaller than 5 MB.");
+  if (file.size > maxUploadMb * 1024 * 1024) throw new Error(`Choose an image that is ${maxUploadMb} MB or smaller.`);
 
   const objectUrl = URL.createObjectURL(file);
   try {

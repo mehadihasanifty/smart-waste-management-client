@@ -170,8 +170,8 @@ export function OperatorRequestWorkflow({ requestId }: { requestId: string }) {
       setError(`Enter an actual weight from 0 to 10,000 kg for ${missingWeight.categoryName}.`);
       return;
     }
-    if (proofImage && proofImage.size > 3 * 1024 * 1024) {
-      setError("Collection proof image must be 3 MB or smaller.");
+    if (proofImage && proofImage.size > 20 * 1024 * 1024) {
+      setError("Collection proof image must be 20 MB or smaller.");
       return;
     }
     if (proofImage && !["image/jpeg", "image/png", "image/webp"].includes(proofImage.type)) {
@@ -275,7 +275,7 @@ export function OperatorRequestWorkflow({ requestId }: { requestId: string }) {
           <p className="operator-workflow-help">Enter the actual weight measured after collection for every selected category. This replaces the estimate for collection records.</p>
           <form className="operator-workflow-form operator-collection-form" onSubmit={saveCollection}>
             <div className="operator-actual-weight-list">{details.categories.map((item) => <label key={item.itemIndex}><span>{item.categoryName}<small>Estimated {displayWeight(item.estimatedWeightKg)}</small></span><div><input type="number" min="0" max="10000" step="0.01" inputMode="decimal" required placeholder="0.00" value={actualWeights[item.itemIndex] ?? ""} onChange={(event) => setActualWeights((current) => ({ ...current, [item.itemIndex]: event.target.value }))} /><small>kg</small></div></label>)}</div>
-            <div className="operator-collection-fields"><label>Collection date<input type="date" max={today || undefined} required value={collectionDate} onChange={(event) => setCollectionDate(event.target.value)} /></label><label className="operator-proof-upload"><span><ImagePlus size={16} aria-hidden="true" /> Collection proof image <small>Optional · JPEG, PNG, or WebP · up to 3 MB</small></span><input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => setProofImage(event.target.files?.[0] ?? null)} />{proofImage && <small className="operator-proof-name">{proofImage.name}</small>}</label><label className="operator-collection-notes">Collection notes <span>Optional</span><textarea rows={3} maxLength={1000} value={collectionNotes} onChange={(event) => setCollectionNotes(event.target.value)} placeholder="Add any useful collection or sorting notes…" /></label></div>
+            <div className="operator-collection-fields"><label>Collection date<input type="date" max={today || undefined} required value={collectionDate} onChange={(event) => setCollectionDate(event.target.value)} /></label><label className="operator-proof-upload"><span><ImagePlus size={16} aria-hidden="true" /> Collection proof image <small>Optional · JPEG, PNG, or WebP · up to 20 MB</small></span><input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => setProofImage(event.target.files?.[0] ?? null)} />{proofImage && <small className="operator-proof-name">{proofImage.name}</small>}</label><label className="operator-collection-notes">Collection notes <span>Optional</span><textarea rows={3} maxLength={1000} value={collectionNotes} onChange={(event) => setCollectionNotes(event.target.value)} placeholder="Add any useful collection or sorting notes…" /></label></div>
             <div className="operator-workflow-form-footer"><p>Saving the actual weights will mark this request as COLLECTED.</p><button type="submit" disabled={isSubmittingCollection || !collectionDate}><ClipboardCheck size={15} aria-hidden="true" />{isSubmittingCollection ? "Saving collection…" : "Save collection"}</button></div>
           </form>
         </section>}

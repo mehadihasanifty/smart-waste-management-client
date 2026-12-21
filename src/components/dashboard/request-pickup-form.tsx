@@ -177,8 +177,8 @@ export function RequestPickupForm() {
   }
 
   function setCategoryImage(categoryId: string, file: File | null) {
-    if (file && file.size > 3 * 1024 * 1024) {
-      setError("Each image must be 3 MB or smaller.");
+    if (file && file.size > 20 * 1024 * 1024) {
+      setError("Each image must be 20 MB or smaller.");
       return;
     }
     if (file && !["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
@@ -411,7 +411,7 @@ export function RequestPickupForm() {
                       <div className="request-item-fields">
                         <label>Estimated weight (kg)<input type="number" min="0.01" max="10000" step="0.01" inputMode="decimal" placeholder="e.g. 5" value={item.estimatedWeightKg} onChange={(event) => setField(item.categoryId, "estimatedWeightKg", event.target.value)} /></label>
                         <label className="request-item-description">Description <span>Optional</span><textarea maxLength={500} rows={3} placeholder="Describe the waste or packaging…" value={item.description} onChange={(event) => setField(item.categoryId, "description", event.target.value)} /></label>
-                        <div className="request-image-field"><span>Waste image <small>Optional · JPEG, PNG, or WebP · up to 3 MB</small></span>
+                        <div className="request-image-field"><span>Waste image <small>Optional · JPEG, PNG, or WebP · up to 20 MB</small></span>
                           {item.previewUrl ? <div className="request-image-preview"><Image src={item.previewUrl} alt={`Waste image for ${item.category?.name}`} fill unoptimized sizes="110px" /><button type="button" onClick={() => setCategoryImage(item.categoryId, null)} aria-label="Remove image"><Trash2 size={15} /></button></div> : <label className="request-image-picker"><input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => setCategoryImage(item.categoryId, event.target.files?.[0] ?? null)} /><ImagePlus size={19} aria-hidden="true" /><span>Add image</span><Upload size={14} aria-hidden="true" /></label>}
                         </div>
                       </div>

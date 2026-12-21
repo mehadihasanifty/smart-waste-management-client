@@ -13,7 +13,7 @@ export function ProfileImagePicker({ image, onChange, disabled = false }: { imag
   async function chooseImage(file?: File) {
     if (!file) return;
     setIsPreparing(true);
-    try { onChange(await prepareProfileImage(file)); }
+    try { onChange(await prepareProfileImage(file, 20)); }
     catch (cause) { toast.error(cause instanceof Error ? cause.message : "This photo could not be prepared."); if (inputRef.current) inputRef.current.value = ""; }
     finally { setIsPreparing(false); }
   }

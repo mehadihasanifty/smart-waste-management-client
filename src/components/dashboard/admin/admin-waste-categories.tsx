@@ -116,8 +116,8 @@ export function AdminWasteCategories() {
     if (!(["image/jpeg", "image/png", "image/webp"].includes(file.type))) {
       toast.error("Choose a JPEG, PNG, or WebP image."); event.target.value = ""; return;
     }
-    if (file.size > 3 * 1024 * 1024) {
-      toast.error("The image must be 3 MB or smaller."); event.target.value = ""; return;
+    if (file.size > 20 * 1024 * 1024) {
+      toast.error("The image must be 20 MB or smaller."); event.target.value = ""; return;
     }
     setForm((current) => ({ ...current, imageFile: file, imageUrl: "" }));
     setPreviewUrl(URL.createObjectURL(file));
@@ -221,7 +221,7 @@ export function AdminWasteCategories() {
             <label className="admin-category-description-field">Description<textarea value={form.description} onChange={(event) => updateField("description", event.target.value)} maxLength={1200} rows={3} required placeholder="Describe what belongs in this category." /></label>
             <div className="admin-category-image-field">
               <span className="admin-category-label">Category image</span>
-              <label className="admin-category-upload"><input type="file" accept="image/jpeg,image/png,image/webp" onChange={handleImageChange} /><span>{form.imageFile ? <Check size={17} aria-hidden="true" /> : <ImagePlus size={18} aria-hidden="true" />}</span><strong>{form.imageFile?.name || "Choose an image from this device"}</strong><small>JPEG, PNG or WebP · up to 3 MB {editing ? "· leave empty to keep current image" : ""}</small></label>
+              <label className="admin-category-upload"><input type="file" accept="image/jpeg,image/png,image/webp" onChange={handleImageChange} /><span>{form.imageFile ? <Check size={17} aria-hidden="true" /> : <ImagePlus size={18} aria-hidden="true" />}</span><strong>{form.imageFile?.name || "Choose an image from this device"}</strong><small>JPEG, PNG or WebP · up to 20 MB {editing ? "· leave empty to keep current image" : ""}</small></label>
               <div className="admin-category-image-or"><span />or use an image URL<span /></div>
               <input className="admin-category-url-input" type="url" value={form.imageUrl} onChange={(event) => { updateField("imageUrl", event.target.value); if (event.target.value) { updateField("imageFile", null); setPreviewUrl(""); } }} placeholder="https://example.com/category.jpg" aria-label="Category image URL" />
               {(previewUrl || (editing?.imageUrl && !form.imageFile)) && <div className="admin-category-preview"><Image src={previewUrl || editing?.imageUrl || ""} alt="Category preview" fill unoptimized sizes="220px" /><span>Image preview</span></div>}
