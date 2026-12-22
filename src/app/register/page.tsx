@@ -20,6 +20,10 @@ const registrationSchema = z.object({
   email: z.string().trim().email("Enter a valid email address.").max(254),
   phoneNumber: z.string().trim().regex(/^\+?[0-9][0-9\s()-]{6,18}$/, "Enter a valid phone number."),
   password: z.string().min(8, "Use at least 8 characters.").max(128, "Password must be 128 characters or less."),
+  confirmPassword: z.string().min(1, "Confirm your password."),
+}).refine((values) => values.password === values.confirmPassword, {
+  message: "Passwords do not match.",
+  path: ["confirmPassword"],
 });
 
 type RegistrationValues = z.infer<typeof registrationSchema>;
@@ -27,6 +31,7 @@ type RegistrationValues = z.infer<typeof registrationSchema>;
 export default function RegisterPage() {
   const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [selectedRole, setSelectedRole] = useState<"customer" | "operator">("customer");
   const [profileImage, setProfileImage] = useState("");
   const [isPreparingImage, setIsPreparingImage] = useState(false);
@@ -37,7 +42,7 @@ export default function RegisterPage() {
     formState: { errors, isSubmitting },
   } = useForm<RegistrationValues>({
     resolver: zodResolver(registrationSchema),
-    defaultValues: { fullName: "", email: "", phoneNumber: "", password: "" },
+    defaultValues: { fullName: "", email: "", phoneNumber: "", password: "", confirmPassword: "" },
   });
 
   async function onSubmit(values: RegistrationValues) {
@@ -147,6 +152,18 @@ export default function RegisterPage() {
             </button>
           </div>
           {errors.password && <p className="auth-field-error" id="password-error">{errors.password.message}</p>}
+        </div>
+
+        <div className="auth-field">
+          <label htmlFor="confirmPassword">Confirm password</label>
+          <div className={`auth-input-wrap auth-password-wrap${errors.confirmPassword ? " has-error" : ""}`}>
+            <LockKeyhole size={17} aria-hidden="true" />
+            <input id="confirmPassword" type={showConfirmPassword ? "text" : "password"} autoComplete="new-password" placeholder="Re-enter your password" aria-invalid={!!errors.confirmPassword} aria-describedby={errors.confirmPassword ? "confirmPassword-error" : undefined} {...register("confirmPassword")} />
+            <button className="password-visibility" type="button" onClick={() => setShowConfirmPassword((visible) => !visible)} aria-label={showConfirmPassword ? "Hide confirmation password" : "Show confirmation password"}>
+              {showConfirmPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+            </button>
+          </div>
+          {errors.confirmPassword && <p className="auth-field-error" id="confirmPassword-error">{errors.confirmPassword.message}</p>}
         </div>
 
         <button className="auth-submit-button" type="submit" disabled={isSubmitting}>
