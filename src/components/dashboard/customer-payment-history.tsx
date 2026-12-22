@@ -93,7 +93,7 @@ export function CustomerPaymentHistory() {
           <div className="payment-due-list">{payableRequests.map((request) => <article className="payment-due-card" key={request.requestId}>
             <div><span>REQUEST NUMBER</span><Link href={`/dashboard/requests/${encodeURIComponent(request.requestId)}`}>{request.requestNumber}</Link><small>{request.paymentStatus === "FAILED" ? "Previous attempt failed · retry available" : "Final collection fee"}</small></div>
             <strong>{displayAmount(request.amount, request.currency)}</strong>
-            <CustomerPaymentAction requestId={request.requestId} disabled={request.amount === null || request.amount <= 0} cashPending={request.paymentMethod?.toLowerCase() === "cash" && request.cashPaymentStatus === "REQUESTED"} />
+            <CustomerPaymentAction requestId={request.requestId} amount={request.amount} currency={request.currency} disabled={request.amount === null || request.amount <= 0} cashPending={request.paymentMethod?.toLowerCase() === "cash" && request.cashPaymentStatus === "REQUESTED"} />
           </article>)}</div>
         </section>}
         <section className="payment-history-list" aria-label="Your payment records" aria-busy={isLoading}>

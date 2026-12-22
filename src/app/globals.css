@@ -1170,7 +1170,8 @@ button { font: inherit; }
 .workflow-payment-action .workflow-cash-button { border: 1px solid #cbdcc9; color: #315d3e; background: #fff; }
 .workflow-payment-action .workflow-cash-button:hover { background: #edf5e9; }
 .workflow-cash-pending { padding: 10px 12px; border: 1px solid #e6d6aa; border-radius: 10px; color: #765d22; background: #fcf7e9; font-size: 12px; font-weight: 650; }
-.workflow-payment-action button:disabled { opacity: .55; cursor: wait; }
+.workflow-payment-action button:disabled { opacity: .55; cursor: not-allowed; }
+.workflow-payment-action .workflow-card-minimum-note { flex-basis: 100%; padding: 9px 11px; border: 1px solid #eadfbf; border-radius: 9px; color: #6f5b2a; background: #fffaf0; font-size: 11px; font-weight: 600; }
 .workflow-payment-spinner { animation: admin-request-spin .8s linear infinite; }
 .workflow-payment-confirmed { display: flex; align-items: center; gap: 8px; margin: 12px 0 0; color: #3f724a; font-size: 11px; }
 .workflow-payment-return-page { display: grid; min-height: 62vh; place-items: center; padding: 40px 20px; }
